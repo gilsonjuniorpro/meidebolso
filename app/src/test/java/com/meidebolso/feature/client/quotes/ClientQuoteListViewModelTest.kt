@@ -5,6 +5,7 @@ import com.meidebolso.core.demo.domain.DemoClientIdentity
 import com.meidebolso.core.quote.domain.Quote
 import com.meidebolso.core.quote.domain.QuoteStatus
 import com.meidebolso.core.quote.fakes.FakeQuoteRepository
+import com.meidebolso.core.receipt.fakes.FakeReceiptRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -57,6 +58,7 @@ class ClientQuoteListViewModelTest {
                     ),
                 ),
             ),
+            FakeReceiptRepository(),
         )
         advanceUntilIdle()
 
@@ -81,7 +83,7 @@ class ClientQuoteListViewModelTest {
                 ),
             ),
         )
-        val viewModel = ClientQuoteListViewModel(repository)
+        val viewModel = ClientQuoteListViewModel(repository, FakeReceiptRepository())
         advanceUntilIdle()
 
         viewModel.approve("qt_ana")
@@ -109,7 +111,7 @@ class ClientQuoteListViewModelTest {
                 ),
             ),
         )
-        val viewModel = ClientQuoteListViewModel(repository)
+        val viewModel = ClientQuoteListViewModel(repository, FakeReceiptRepository())
         advanceUntilIdle()
 
         viewModel.reject("qt_ana")

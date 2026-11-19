@@ -29,11 +29,14 @@ import com.meidebolso.core.client.domain.ClientSummary
 import com.meidebolso.core.money.Money
 import com.meidebolso.core.quote.domain.Quote
 import com.meidebolso.core.quote.domain.QuoteStatus
+import com.meidebolso.core.receipt.domain.Receipt
 import com.meidebolso.core.service.domain.ServiceItem
 import com.meidebolso.feature.provider.clients.ClientListUiState
 import com.meidebolso.feature.provider.clients.ClientListViewModel
 import com.meidebolso.feature.provider.quotes.QuoteListUiState
 import com.meidebolso.feature.provider.quotes.QuoteListViewModel
+import com.meidebolso.feature.provider.receipts.ReceiptListUiState
+import com.meidebolso.feature.provider.receipts.ReceiptListViewModel
 import com.meidebolso.feature.provider.services.ServiceListUiState
 import com.meidebolso.feature.provider.services.ServiceListViewModel
 
@@ -44,10 +47,12 @@ fun ProviderHubRoute(
     clientsVm: ClientListViewModel = hiltViewModel(),
     servicesVm: ServiceListViewModel = hiltViewModel(),
     quotesVm: QuoteListViewModel = hiltViewModel(),
+    receiptsVm: ReceiptListViewModel = hiltViewModel(),
 ) {
     val clients by clientsVm.uiState.collectAsStateWithLifecycle()
     val services by servicesVm.uiState.collectAsStateWithLifecycle()
     val quotes by quotesVm.uiState.collectAsStateWithLifecycle()
+    val receipts by receiptsVm.uiState.collectAsStateWithLifecycle()
     val defaultClient = (clients as? ClientListUiState.Success)
         ?.content
         ?.clients
@@ -56,9 +61,11 @@ fun ProviderHubRoute(
         clientsState = clients,
         servicesState = services,
         quotesState = quotes,
+        receiptsState = receipts,
         onRetryClients = clientsVm::refresh,
         onRetryServices = servicesVm::refresh,
         onRetryQuotes = quotesVm::refresh,
+        onRetryReceipts = receiptsVm::refresh,
         onToggleOpenQuotesFilter = clientsVm::onToggleOpenQuotesFilter,
         onCreateQuoteFromService = { service ->
             defaultClient?.let { client -> quotesVm.createFromService(service, client) }
@@ -73,9 +80,11 @@ fun ProviderHubScreen(
     clientsState: ClientListUiState,
     servicesState: ServiceListUiState,
     quotesState: QuoteListUiState,
+    receiptsState: ReceiptListUiState,
     onRetryClients: () -> Unit,
     onRetryServices: () -> Unit,
     onRetryQuotes: () -> Unit,
+    onRetryReceipts: () -> Unit,
     onToggleOpenQuotesFilter: () -> Unit,
     onCreateQuoteFromService: (ServiceItem) -> Unit,
     onSwitchProfile: () -> Unit,
@@ -206,6 +215,32 @@ fun ProviderHubScreen(
             }
         }
 
+        item {
+            Text(
+                text = stringResource(R.string.provider_receipts_title),
+                style = MaterialTheme.typography.titleLarge,
+            )
+        }
+        when (val state = receiptsState) {
+            ReceiptListUiState.Loading -> item { HubLoading() }
+            ReceiptListUiState.Empty -> item {
+                Text(stringResource(R.string.provider_receipts_empty))
+            }
+            is ReceiptListUiState.Error -> item {
+                HubError(
+                    message = stringResource(R.string.provider_receipts_error),
+                    canRetry = state.canRetry,
+                    onRetry = onRetryReceipts,
+                )
+            }
+            is ReceiptListUiState.Success -> items(
+                items = state.receipts,
+                key = { "receipt-${it.id}" },
+            ) { receipt ->
+                ReceiptSummaryRow(receipt)
+            }
+        }
+
         item { Spacer(Modifier.height(8.dp)) }
     }
 }
@@ -300,3 +335,18 @@ private fun quoteStatusLabel(status: QuoteStatus): String = stringResource(
         QuoteStatus.PAID -> R.string.quote_status_paid
     },
 )
+
+@Composable
+private fun ReceiptSummaryRow(receipt: Receipt) {
+    Column(modifier = Modifier.fillMaxWidth()) {
+        Text(
+            text = "${receipt.clientName} · ${receipt.serviceName}",
+            style = MaterialTheme.typography.titleMedium,
+        )
+        Text(
+            text = Money(receipt.amountMinor).formatBrl(),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}

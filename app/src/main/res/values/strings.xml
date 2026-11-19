@@ -16,6 +16,10 @@
     <string name="client_quotes_error">Não foi possível carregar os orçamentos.</string>
     <string name="action_approve_quote">Aprovar</string>
     <string name="action_reject_quote">Recusar</string>
+    <string name="action_pay_quote">Pagar (demo)</string>
+    <string name="provider_receipts_title">Recibos</string>
+    <string name="provider_receipts_empty">Nenhum recibo nesta demonstração.</string>
+    <string name="provider_receipts_error">Não foi possível carregar os recibos.</string>
     <string name="provider_clients_title">Clientes</string>
     <string name="provider_clients_supporting">Clientes seed da demonstração offline com orçamentos abertos.</string>
     <string name="provider_clients_empty">Nenhum cliente nesta demonstração.</string>

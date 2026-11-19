@@ -42,6 +42,7 @@ fun ClientHubRoute(
         onRetry = quotesVm::refresh,
         onApprove = quotesVm::approve,
         onReject = quotesVm::reject,
+        onPay = quotesVm::pay,
         onSwitchProfile = onSwitchProfile,
         modifier = modifier,
     )
@@ -53,6 +54,7 @@ fun ClientHubScreen(
     onRetry: () -> Unit,
     onApprove: (String) -> Unit,
     onReject: (String) -> Unit,
+    onPay: (String) -> Unit,
     onSwitchProfile: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -124,6 +126,7 @@ fun ClientHubScreen(
                     quote = quote,
                     onApprove = { onApprove(quote.id) },
                     onReject = { onReject(quote.id) },
+                    onPay = { onPay(quote.id) },
                 )
             }
         }
@@ -135,6 +138,7 @@ private fun ClientQuoteRow(
     quote: Quote,
     onApprove: () -> Unit,
     onReject: () -> Unit,
+    onPay: () -> Unit,
 ) {
     Column(
         modifier = Modifier.fillMaxWidth(),
@@ -157,6 +161,11 @@ private fun ClientQuoteRow(
                 OutlinedButton(onClick = onReject, modifier = Modifier.weight(1f)) {
                     Text(stringResource(R.string.action_reject_quote))
                 }
+            }
+        }
+        if (quote.status == QuoteStatus.APPROVED) {
+            Button(onClick = onPay, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.action_pay_quote))
             }
         }
     }
