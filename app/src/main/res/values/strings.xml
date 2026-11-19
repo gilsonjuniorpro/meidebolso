@@ -18,4 +18,5 @@
     <string name="action_retry">Tentar de novo</string>
     <string name="provider_services_title">Serviços</string>
     <string name="provider_services_empty">Nenhum serviço nesta demonstração.</string>
+    <string name="provider_services_error">Não foi possível carregar os serviços.</string>
 </resources>
