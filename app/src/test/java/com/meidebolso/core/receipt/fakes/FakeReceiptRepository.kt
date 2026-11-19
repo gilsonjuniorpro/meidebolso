@@ -12,6 +12,9 @@ class FakeReceiptRepository(
 
     override suspend fun listReceipts(): Result<List<Receipt>> = listResult
 
+    override suspend fun listReceiptsForClient(clientName: String): Result<List<Receipt>> =
+        listReceipts().map { receipts -> receipts.filter { it.clientName == clientName } }
+
     override suspend fun payApprovedQuote(quoteId: String): Result<Receipt> {
         paidQuoteIds += quoteId
         return payResult ?: Result.success(

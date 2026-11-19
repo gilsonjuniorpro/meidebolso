@@ -17,6 +17,9 @@
     <string name="action_approve_quote">Aprovar</string>
     <string name="action_reject_quote">Recusar</string>
     <string name="action_pay_quote">Pagar (demo)</string>
+    <string name="client_receipts_title">Comprovantes de pagamento</string>
+    <string name="client_receipts_empty">Nenhum comprovante para este cliente na demonstração.</string>
+    <string name="client_receipts_error">Não foi possível carregar os comprovantes.</string>
     <string name="provider_receipts_title">Recibos</string>
     <string name="provider_receipts_empty">Nenhum recibo nesta demonstração.</string>
     <string name="provider_receipts_error">Não foi possível carregar os recibos.</string>

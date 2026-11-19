@@ -27,22 +27,32 @@ import com.meidebolso.core.demo.domain.DemoClientIdentity
 import com.meidebolso.core.money.Money
 import com.meidebolso.core.quote.domain.Quote
 import com.meidebolso.core.quote.domain.QuoteStatus
+import com.meidebolso.core.receipt.domain.Receipt
 import com.meidebolso.feature.client.quotes.ClientQuoteListUiState
 import com.meidebolso.feature.client.quotes.ClientQuoteListViewModel
+import com.meidebolso.feature.client.receipts.ClientReceiptListUiState
+import com.meidebolso.feature.client.receipts.ClientReceiptListViewModel
 
 @Composable
 fun ClientHubRoute(
     onSwitchProfile: () -> Unit,
     modifier: Modifier = Modifier,
     quotesVm: ClientQuoteListViewModel = hiltViewModel(),
+    receiptsVm: ClientReceiptListViewModel = hiltViewModel(),
 ) {
     val quotes by quotesVm.uiState.collectAsStateWithLifecycle()
+    val receipts by receiptsVm.uiState.collectAsStateWithLifecycle()
     ClientHubScreen(
         quotesState = quotes,
-        onRetry = quotesVm::refresh,
+        receiptsState = receipts,
+        onRetryQuotes = quotesVm::refresh,
+        onRetryReceipts = receiptsVm::refresh,
         onApprove = quotesVm::approve,
         onReject = quotesVm::reject,
-        onPay = quotesVm::pay,
+        onPay = { quoteId ->
+            quotesVm.pay(quoteId)
+            receiptsVm.refresh()
+        },
         onSwitchProfile = onSwitchProfile,
         modifier = modifier,
     )
@@ -51,7 +61,9 @@ fun ClientHubRoute(
 @Composable
 fun ClientHubScreen(
     quotesState: ClientQuoteListUiState,
-    onRetry: () -> Unit,
+    receiptsState: ClientReceiptListUiState,
+    onRetryQuotes: () -> Unit,
+    onRetryReceipts: () -> Unit,
     onApprove: (String) -> Unit,
     onReject: (String) -> Unit,
     onPay: (String) -> Unit,
@@ -112,7 +124,7 @@ fun ClientHubScreen(
                         color = MaterialTheme.colorScheme.error,
                     )
                     if (state.canRetry) {
-                        Button(onClick = onRetry, modifier = Modifier.fillMaxWidth()) {
+                        Button(onClick = onRetryQuotes, modifier = Modifier.fillMaxWidth()) {
                             Text(stringResource(R.string.action_retry))
                         }
                     }
@@ -120,7 +132,7 @@ fun ClientHubScreen(
             }
             is ClientQuoteListUiState.Success -> items(
                 items = state.quotes,
-                key = { it.id },
+                key = { "quote-${it.id}" },
             ) { quote ->
                 ClientQuoteRow(
                     quote = quote,
@@ -128,6 +140,44 @@ fun ClientHubScreen(
                     onReject = { onReject(quote.id) },
                     onPay = { onPay(quote.id) },
                 )
+            }
+        }
+
+        item {
+            Text(
+                text = stringResource(R.string.client_receipts_title),
+                style = MaterialTheme.typography.titleLarge,
+            )
+        }
+        when (val state = receiptsState) {
+            ClientReceiptListUiState.Loading -> item {
+                CircularProgressIndicator(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .semantics { contentDescription = "loading-receipts" },
+                )
+            }
+            ClientReceiptListUiState.Empty -> item {
+                Text(stringResource(R.string.client_receipts_empty))
+            }
+            is ClientReceiptListUiState.Error -> item {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        text = stringResource(R.string.client_receipts_error),
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                    if (state.canRetry) {
+                        Button(onClick = onRetryReceipts, modifier = Modifier.fillMaxWidth()) {
+                            Text(stringResource(R.string.action_retry))
+                        }
+                    }
+                }
+            }
+            is ClientReceiptListUiState.Success -> items(
+                items = state.receipts,
+                key = { "receipt-${it.id}" },
+            ) { receipt ->
+                ClientReceiptRow(receipt)
             }
         }
     }
@@ -168,6 +218,18 @@ private fun ClientQuoteRow(
                 Text(stringResource(R.string.action_pay_quote))
             }
         }
+    }
+}
+
+@Composable
+private fun ClientReceiptRow(receipt: Receipt) {
+    Column(modifier = Modifier.fillMaxWidth()) {
+        Text(receipt.serviceName, style = MaterialTheme.typography.titleMedium)
+        Text(
+            text = Money(receipt.amountMinor).formatBrl(),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 
