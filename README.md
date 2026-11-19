@@ -4,7 +4,8 @@
 
 Application ID: `com.meidebolso`
 
-> **Phase 1 (today):** end-to-end offline demo loop — profiles, clients, services, quotes, receipts, reset/network controls.  
+> **Phase 1:** end-to-end offline demo loop.  
+> **Phase 1.5 (through PR #50):** DAS estimate, filters/search, revenue summary, SENT quotes, discounts, CI, a11y polish.  
 > **Phase 2 (later):** swap mock repositories for a real API without rewriting the UI loop.
 
 ---
@@ -13,11 +14,11 @@ Application ID: `com.meidebolso`
 
 | Role | Available now |
 |------|---------------|
-| **Prestador** | Client list (filter open quotes), service catalog with BRL minor units, quote list, create quote from a service, receipt list |
-| **Cliente** | Persona **Ana Paula** sees received quotes; approve / reject; fictional pay on approved quotes (creates receipt in centavos) |
-| **Demo controls** | Profile selection: reset demo seeds, force network failure, toggle high latency |
+| **Prestador** | Clients (open-quotes filter), services (name search + unit filter), quotes (status filter, mark SENT, summary text), create quote / 10% off, receipts, paid revenue, DAS estimate |
+| **Cliente** | Persona **Ana Paula**: received quotes (approve/reject/pay), comprovantes de pagamento |
+| **Demo controls** | Reset seeds, force network failure, toggle high latency |
 
-Money is stored in **minor units (BRL cents)** end-to-end (`Money`). The last selected demo profile is persisted with **DataStore**.
+Money is stored in **minor units (BRL cents)** end-to-end (`Money` with `formatBrl`, arithmetic, `fromReais`, `isZero`). The last selected demo profile is persisted with **DataStore**.
 
 ---
 
@@ -30,8 +31,9 @@ app/
     demo/           # Demo profile session + network simulator + reset
     client/         # Client mock catalog
     service/        # Service mock catalog
-    quote/          # Quote mock catalog + create/update
+    quote/          # Quote mock catalog + create/update + summary text
     receipt/        # Receipt mock catalog + fictional payment
+    das/            # Simplified DAS estimator (demo rate)
     money/          # Money minor units helpers
     di/             # Hilt modules
     navigation/     # Typed Compose Navigation routes
@@ -60,6 +62,7 @@ app/
 | Persistence | DataStore Preferences (demo session) |
 | Async | Kotlin Coroutines + Flow |
 | Tests | JUnit 4, Truth, kotlinx-coroutines-test |
+| CI | GitHub Actions (`android.yml` → `testDebugUnitTest`) |
 
 `minSdk` 34 · `targetSdk` / `compileSdk` 37 · `applicationId` `com.meidebolso`
 
@@ -88,24 +91,25 @@ app/
 ### Suggested demo path
 
 1. Open the app → choose **Prestador**.
-2. Filter clients with open quotes; browse services and orçamentos.
-3. Tap **Criar orçamento** on a service (uses the first demo client).
-4. Switch profile → **Cliente** (Ana Paula) → approve a quote → **Pagar (demo)**.
-5. Switch back to Prestador and confirm the new recibo.
-6. Return to profile selection → **Reiniciar demonstração** to restore seeds.
+2. Filter clients with open quotes; search/filter services; review revenue + DAS.
+3. Create orçamento (full price or 10% off); mark as **enviado**.
+4. Switch profile → **Cliente** (Ana Paula) → approve → **Pagar (demo)** → see comprovante.
+5. Switch back to Prestador and confirm recibo / receita / DAS.
+6. Profile selection → **Reiniciar demonstração** to restore seeds.
 
 ---
 
 ## Tests
 
-Coverage highlights on `main`:
+Coverage highlights on `main` (through PR #49):
 
-- Demo session persistence + reset
-- Client catalog, open-quotes filter
-- Service catalog + `Money` formatting
-- Quote list, create-from-service, client filter, approve/reject
-- Receipt list + fictional payment (centavos)
-- Profile selection network toggles (force failure / latency)
+- Demo session persistence + reset + network toggles
+- Client catalog + open-quotes filter
+- Service catalog, name search, unit filter
+- Quotes: list, create, discount, SENT, status filter, summary text
+- Receipts + fictional payment + Cliente comprovantes
+- Paid revenue + DAS estimator (including zero revenue)
+- Money formatting / arithmetic / `isZero`
 
 ---
 
@@ -128,7 +132,16 @@ quality sections match what landed on `main`.
 - [x] Quote → create from service → approve/reject
 - [x] Receipt + fictional payment
 - [x] Demo reset + network controls
-- [ ] DAS estimate (optional polish)
+
+### Phase 1.5 — polish (done through PR #50)
+
+- [x] DAS estimate from paid receipts
+- [x] Quote status filter + SENT + summary text
+- [x] Service search + unit filter
+- [x] Paid revenue summary + discount create
+- [x] Cliente comprovantes
+- [x] GitHub Actions unit-test CI
+- [x] Accessibility content descriptions
 
 ### Phase 2 — real API
 
