@@ -1,23 +1,23 @@
 # MEI de Bolso
 
-**MEI de Bolso** is a Jetpack Compose Android demo for solo service providers (MEI). One install lets you switch between **Prestador** and **Cliente**, with an offline mock backend planned so demos need no cloud account.
+**MEI de Bolso** is a Jetpack Compose Android demo for solo service providers (MEI). One install switches between **Prestador** and **Cliente**, backed by an offline mock API (`Mock*Api`, seed data, `DemoNetworkSimulator`). No cloud account is required.
 
 Application ID: `com.meidebolso`
 
-> **Phase 1 (today):** demo shell with profile selection and session restore.  
-> **Phase 1 (next):** clients, services, quotes, receipts, DAS estimate.  
+> **Phase 1 (today):** end-to-end offline demo loop — profiles, clients, services, quotes, receipts, reset/network controls.  
 > **Phase 2 (later):** swap mock repositories for a real API without rewriting the UI loop.
 
 ---
 
 ## What the app does
 
-| Role | Available now | Coming next |
-|------|---------------|-------------|
-| **Prestador** | Demo hub placeholder after profile selection | Services, clients, quotes, receipts, DAS estimate |
-| **Cliente** | Demo hub placeholder after profile selection | Received quotes, approval, payment proofs |
+| Role | Available now |
+|------|---------------|
+| **Prestador** | Client list (filter open quotes), service catalog with BRL minor units, quote list, create quote from a service, receipt list |
+| **Cliente** | Persona **Ana Paula** sees received quotes; approve / reject; fictional pay on approved quotes (creates receipt in centavos) |
+| **Demo controls** | Profile selection: reset demo seeds, force network failure, toggle high latency |
 
-Money will be stored in **minor units (BRL cents)** end-to-end. The last selected demo profile is persisted with **DataStore** on device.
+Money is stored in **minor units (BRL cents)** end-to-end (`Money`). The last selected demo profile is persisted with **DataStore**.
 
 ---
 
@@ -25,9 +25,14 @@ Money will be stored in **minor units (BRL cents)** end-to-end. The last selecte
 
 ```text
 app/
-  feature/          # UI + ViewModels by role (provider, client, profile selection)
+  feature/          # UI + ViewModels (provider, client, profile selection)
   core/
-    demo/           # Demo profile session (DataStore)
+    demo/           # Demo profile session + network simulator + reset
+    client/         # Client mock catalog
+    service/        # Service mock catalog
+    quote/          # Quote mock catalog + create/update
+    receipt/        # Receipt mock catalog + fictional payment
+    money/          # Money minor units helpers
     di/             # Hilt modules
     navigation/     # Typed Compose Navigation routes
     ui/             # Shared demo hub scaffold
@@ -36,9 +41,10 @@ app/
 ### Design choices
 
 - **UDF ViewModels** – UI state via `StateFlow`; screens collect with lifecycle awareness.
-- **Domain / data split** – repositories hide persistence; future mock APIs sit behind the same contracts.
+- **Domain / data split** – repositories hide mock APIs; seeds live in `*Seed` objects.
 - **Hilt + KSP** – constructor injection for ViewModels and singletons.
 - **Typed navigation** – `@Serializable` routes with Compose Navigation.
+- **Demo reset** – `DemoSessionRepository.resetDemo()` restores quote/receipt seeds and default network flags.
 
 ---
 
@@ -76,8 +82,30 @@ app/
 ### Unit tests
 
 ```bash
-./gradlew testDebugUnitTest
+./gradlew :app:testDebugUnitTest
 ```
+
+### Suggested demo path
+
+1. Open the app → choose **Prestador**.
+2. Filter clients with open quotes; browse services and orçamentos.
+3. Tap **Criar orçamento** on a service (uses the first demo client).
+4. Switch profile → **Cliente** (Ana Paula) → approve a quote → **Pagar (demo)**.
+5. Switch back to Prestador and confirm the new recibo.
+6. Return to profile selection → **Reiniciar demonstração** to restore seeds.
+
+---
+
+## Tests
+
+Coverage highlights on `main`:
+
+- Demo session persistence + reset
+- Client catalog, open-quotes filter
+- Service catalog + `Money` formatting
+- Quote list, create-from-service, client filter, approve/reject
+- Receipt list + fictional payment (centavos)
+- Profile selection network toggles (force failure / latency)
 
 ---
 
@@ -91,14 +119,16 @@ quality sections match what landed on `main`.
 
 ## Roadmap
 
-### Phase 1 — demo shell (in review)
+### Phase 1 — offline demo (done through PR #19)
 
 - [x] Hilt application + typed navigation
 - [x] Prestador / Cliente profile selection with DataStore restore
-- [ ] Clients + services mock catalog
-- [ ] Quote → send → approve
-- [ ] Receipt + fictional payment
-- [ ] DAS estimate + demo reset
+- [x] Clients + services mock catalog (BRL minor units)
+- [x] Open-quotes client filter
+- [x] Quote → create from service → approve/reject
+- [x] Receipt + fictional payment
+- [x] Demo reset + network controls
+- [ ] DAS estimate (optional polish)
 
 ### Phase 2 — real API
 
