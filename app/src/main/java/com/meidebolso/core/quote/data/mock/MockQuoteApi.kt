@@ -23,6 +23,15 @@ class MockQuoteApi @Inject constructor(
         quote
     }
 
+    override suspend fun updateQuoteStatus(quoteId: String, status: String): QuoteDto =
+        networkSimulator.run {
+            val index = quotes.indexOfFirst { it.id == quoteId }
+            require(index >= 0) { "Quote not found: $quoteId" }
+            val updated = quotes[index].copy(status = status)
+            quotes[index] = updated
+            updated
+        }
+
     fun resetToSeed() {
         quotes.clear()
         quotes.addAll(QuoteSeed.quotes)
