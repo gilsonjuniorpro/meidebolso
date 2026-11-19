@@ -37,6 +37,7 @@ import com.meidebolso.feature.provider.das.DasEstimateUiState
 import com.meidebolso.feature.provider.das.DasEstimateViewModel
 import com.meidebolso.feature.provider.quotes.QuoteListUiState
 import com.meidebolso.feature.provider.quotes.QuoteListViewModel
+import com.meidebolso.feature.provider.quotes.QuoteStatusFilter
 import com.meidebolso.feature.provider.receipts.ReceiptListUiState
 import com.meidebolso.feature.provider.receipts.ReceiptListViewModel
 import com.meidebolso.feature.provider.services.ServiceListUiState
@@ -76,6 +77,7 @@ fun ProviderHubRoute(
         },
         onRetryDas = dasVm::refresh,
         onToggleOpenQuotesFilter = clientsVm::onToggleOpenQuotesFilter,
+        onCycleQuoteStatusFilter = quotesVm::onCycleStatusFilter,
         onCreateQuoteFromService = { service ->
             defaultClient?.let { client -> quotesVm.createFromService(service, client) }
         },
@@ -97,6 +99,7 @@ fun ProviderHubScreen(
     onRetryReceipts: () -> Unit,
     onRetryDas: () -> Unit,
     onToggleOpenQuotesFilter: () -> Unit,
+    onCycleQuoteStatusFilter: () -> Unit,
     onCreateQuoteFromService: (ServiceItem) -> Unit,
     onSwitchProfile: () -> Unit,
     modifier: Modifier = Modifier,
@@ -218,11 +221,21 @@ fun ProviderHubScreen(
                     onRetry = onRetryQuotes,
                 )
             }
-            is QuoteListUiState.Success -> items(
-                items = state.quotes,
-                key = { "quote-${it.id}" },
-            ) { quote ->
-                QuoteSummaryRow(quote)
+            is QuoteListUiState.Success -> {
+                item {
+                    OutlinedButton(
+                        onClick = onCycleQuoteStatusFilter,
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Text(quoteFilterLabel(state.content.statusFilter))
+                    }
+                }
+                items(
+                    items = state.content.visibleQuotes,
+                    key = { "quote-${it.id}" },
+                ) { quote ->
+                    QuoteSummaryRow(quote)
+                }
             }
         }
 
@@ -390,6 +403,16 @@ private fun quoteStatusLabel(status: QuoteStatus): String = stringResource(
         QuoteStatus.APPROVED -> R.string.quote_status_approved
         QuoteStatus.REJECTED -> R.string.quote_status_rejected
         QuoteStatus.PAID -> R.string.quote_status_paid
+    },
+)
+
+@Composable
+private fun quoteFilterLabel(filter: QuoteStatusFilter): String = stringResource(
+    when (filter) {
+        QuoteStatusFilter.ALL -> R.string.action_quote_filter_all
+        QuoteStatusFilter.OPEN -> R.string.action_quote_filter_open
+        QuoteStatusFilter.APPROVED -> R.string.action_quote_filter_approved
+        QuoteStatusFilter.PAID -> R.string.action_quote_filter_paid
     },
 )
 

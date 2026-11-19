@@ -43,6 +43,10 @@
     <string name="provider_quotes_title">Orçamentos</string>
     <string name="provider_quotes_empty">Nenhum orçamento nesta demonstração.</string>
     <string name="provider_quotes_error">Não foi possível carregar os orçamentos.</string>
+    <string name="action_quote_filter_all">Filtro: todos os orçamentos</string>
+    <string name="action_quote_filter_open">Filtro: só abertos</string>
+    <string name="action_quote_filter_approved">Filtro: só aprovados</string>
+    <string name="action_quote_filter_paid">Filtro: só pagos</string>
     <string name="quote_status_open">Aberto</string>
     <string name="quote_status_approved">Aprovado</string>
     <string name="quote_status_rejected">Recusado</string>

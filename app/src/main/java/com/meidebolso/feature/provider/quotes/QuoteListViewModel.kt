@@ -3,6 +3,7 @@ package com.meidebolso.feature.provider.quotes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.meidebolso.core.client.domain.ClientSummary
+import com.meidebolso.core.quote.domain.Quote
 import com.meidebolso.core.quote.domain.QuoteRepository
 import com.meidebolso.core.service.domain.ServiceItem
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -19,6 +20,9 @@ class QuoteListViewModel @Inject constructor(
     private val _uiState = MutableStateFlow<QuoteListUiState>(QuoteListUiState.Loading)
     val uiState: StateFlow<QuoteListUiState> = _uiState.asStateFlow()
 
+    private var statusFilter: QuoteStatusFilter = QuoteStatusFilter.ALL
+    private var cached: List<Quote> = emptyList()
+
     init {
         refresh()
     }
@@ -27,11 +31,33 @@ class QuoteListViewModel @Inject constructor(
         viewModelScope.launch {
             _uiState.value = QuoteListUiState.Loading
             _uiState.value = quoteRepository.listQuotes().fold(
-                onSuccess = {
-                    if (it.isEmpty()) QuoteListUiState.Empty else QuoteListUiState.Success(it)
+                onSuccess = { quotes ->
+                    cached = quotes
+                    if (quotes.isEmpty()) {
+                        QuoteListUiState.Empty
+                    } else {
+                        QuoteListUiState.Success(QuoteListContent(quotes, statusFilter))
+                    }
                 },
                 onFailure = { QuoteListUiState.Error(canRetry = true) },
             )
+        }
+    }
+
+    fun onCycleStatusFilter() {
+        statusFilter = when (statusFilter) {
+            QuoteStatusFilter.ALL -> QuoteStatusFilter.OPEN
+            QuoteStatusFilter.OPEN -> QuoteStatusFilter.APPROVED
+            QuoteStatusFilter.APPROVED -> QuoteStatusFilter.PAID
+            QuoteStatusFilter.PAID -> QuoteStatusFilter.ALL
+        }
+        val current = _uiState.value
+        if (current is QuoteListUiState.Success) {
+            _uiState.value = QuoteListUiState.Success(
+                current.content.copy(statusFilter = statusFilter),
+            )
+        } else if (cached.isNotEmpty()) {
+            _uiState.value = QuoteListUiState.Success(QuoteListContent(cached, statusFilter))
         }
     }
 
