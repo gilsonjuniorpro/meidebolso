@@ -27,9 +27,13 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.meidebolso.R
 import com.meidebolso.core.client.domain.ClientSummary
 import com.meidebolso.core.money.Money
+import com.meidebolso.core.quote.domain.Quote
+import com.meidebolso.core.quote.domain.QuoteStatus
 import com.meidebolso.core.service.domain.ServiceItem
 import com.meidebolso.feature.provider.clients.ClientListUiState
 import com.meidebolso.feature.provider.clients.ClientListViewModel
+import com.meidebolso.feature.provider.quotes.QuoteListUiState
+import com.meidebolso.feature.provider.quotes.QuoteListViewModel
 import com.meidebolso.feature.provider.services.ServiceListUiState
 import com.meidebolso.feature.provider.services.ServiceListViewModel
 
@@ -39,14 +43,18 @@ fun ProviderHubRoute(
     modifier: Modifier = Modifier,
     clientsVm: ClientListViewModel = hiltViewModel(),
     servicesVm: ServiceListViewModel = hiltViewModel(),
+    quotesVm: QuoteListViewModel = hiltViewModel(),
 ) {
     val clients by clientsVm.uiState.collectAsStateWithLifecycle()
     val services by servicesVm.uiState.collectAsStateWithLifecycle()
+    val quotes by quotesVm.uiState.collectAsStateWithLifecycle()
     ProviderHubScreen(
         clientsState = clients,
         servicesState = services,
+        quotesState = quotes,
         onRetryClients = clientsVm::refresh,
         onRetryServices = servicesVm::refresh,
+        onRetryQuotes = quotesVm::refresh,
         onToggleOpenQuotesFilter = clientsVm::onToggleOpenQuotesFilter,
         onSwitchProfile = onSwitchProfile,
         modifier = modifier,
@@ -57,8 +65,10 @@ fun ProviderHubRoute(
 fun ProviderHubScreen(
     clientsState: ClientListUiState,
     servicesState: ServiceListUiState,
+    quotesState: QuoteListUiState,
     onRetryClients: () -> Unit,
     onRetryServices: () -> Unit,
+    onRetryQuotes: () -> Unit,
     onToggleOpenQuotesFilter: () -> Unit,
     onSwitchProfile: () -> Unit,
     modifier: Modifier = Modifier,
@@ -159,6 +169,32 @@ fun ProviderHubScreen(
             }
         }
 
+        item {
+            Text(
+                text = stringResource(R.string.provider_quotes_title),
+                style = MaterialTheme.typography.titleLarge,
+            )
+        }
+        when (val state = quotesState) {
+            QuoteListUiState.Loading -> item { HubLoading() }
+            QuoteListUiState.Empty -> item {
+                Text(stringResource(R.string.provider_quotes_empty))
+            }
+            is QuoteListUiState.Error -> item {
+                HubError(
+                    message = stringResource(R.string.provider_quotes_error),
+                    canRetry = state.canRetry,
+                    onRetry = onRetryQuotes,
+                )
+            }
+            is QuoteListUiState.Success -> items(
+                items = state.quotes,
+                key = { "quote-${it.id}" },
+            ) { quote ->
+                QuoteSummaryRow(quote)
+            }
+        }
+
         item { Spacer(Modifier.height(8.dp)) }
     }
 }
@@ -216,3 +252,28 @@ private fun ServiceSummaryRow(service: ServiceItem) {
         )
     }
 }
+
+@Composable
+private fun QuoteSummaryRow(quote: Quote) {
+    Column(modifier = Modifier.fillMaxWidth()) {
+        Text(
+            text = "${quote.clientName} · ${quote.serviceName}",
+            style = MaterialTheme.typography.titleMedium,
+        )
+        Text(
+            text = "${Money(quote.amountMinor).formatBrl()} · ${quoteStatusLabel(quote.status)}",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+@Composable
+private fun quoteStatusLabel(status: QuoteStatus): String = stringResource(
+    when (status) {
+        QuoteStatus.OPEN -> R.string.quote_status_open
+        QuoteStatus.APPROVED -> R.string.quote_status_approved
+        QuoteStatus.REJECTED -> R.string.quote_status_rejected
+        QuoteStatus.PAID -> R.string.quote_status_paid
+    },
+)
