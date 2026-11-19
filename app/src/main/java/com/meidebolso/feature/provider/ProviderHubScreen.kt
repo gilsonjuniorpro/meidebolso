@@ -248,6 +248,18 @@ fun ProviderHubScreen(
             }
             is QuoteListUiState.Success -> {
                 item {
+                    Text(
+                        text = stringResource(
+                            R.string.provider_open_quotes_summary,
+                            state.content.summary.openCount,
+                            state.content.summary.sentCount,
+                            Money(state.content.summary.openAmountMinor).formatBrl(),
+                        ),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                item {
                     OutlinedButton(
                         onClick = onCycleQuoteStatusFilter,
                         modifier = Modifier.fillMaxWidth(),

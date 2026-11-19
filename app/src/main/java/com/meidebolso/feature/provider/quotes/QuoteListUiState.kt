@@ -2,6 +2,7 @@ package com.meidebolso.feature.provider.quotes
 
 import com.meidebolso.core.quote.domain.Quote
 import com.meidebolso.core.quote.domain.QuoteStatus
+import com.meidebolso.feature.provider.summary.OpenQuotesSummary
 
 enum class QuoteStatusFilter {
     ALL,
@@ -15,6 +16,9 @@ data class QuoteListContent(
     val quotes: List<Quote>,
     val statusFilter: QuoteStatusFilter = QuoteStatusFilter.ALL,
 ) {
+    val summary: OpenQuotesSummary
+        get() = OpenQuotesSummary.from(quotes)
+
     val visibleQuotes: List<Quote>
         get() = when (statusFilter) {
             QuoteStatusFilter.ALL -> quotes
