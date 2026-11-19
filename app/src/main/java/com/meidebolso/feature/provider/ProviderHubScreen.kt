@@ -90,6 +90,7 @@ fun ProviderHubRoute(
         onCreateQuoteFromService = { service ->
             defaultClient?.let { client -> quotesVm.createFromService(service, client) }
         },
+        onMarkQuoteSent = quotesVm::markAsSent,
         onSwitchProfile = onSwitchProfile,
         modifier = modifier,
     )
@@ -113,6 +114,7 @@ fun ProviderHubScreen(
     onCycleQuoteStatusFilter: () -> Unit,
     onServiceQueryChange: (String) -> Unit,
     onCreateQuoteFromService: (ServiceItem) -> Unit,
+    onMarkQuoteSent: (String) -> Unit,
     onSwitchProfile: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -257,7 +259,10 @@ fun ProviderHubScreen(
                     items = state.content.visibleQuotes,
                     key = { "quote-${it.id}" },
                 ) { quote ->
-                    QuoteSummaryRow(quote)
+                    QuoteSummaryRow(
+                        quote = quote,
+                        onMarkSent = { onMarkQuoteSent(quote.id) },
+                    )
                 }
             }
         }
@@ -441,8 +446,14 @@ private fun ServiceSummaryRow(
 }
 
 @Composable
-private fun QuoteSummaryRow(quote: Quote) {
-    Column(modifier = Modifier.fillMaxWidth()) {
+private fun QuoteSummaryRow(
+    quote: Quote,
+    onMarkSent: () -> Unit,
+) {
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
         Text(
             text = "${quote.clientName} · ${quote.serviceName}",
             style = MaterialTheme.typography.titleMedium,
@@ -452,6 +463,14 @@ private fun QuoteSummaryRow(quote: Quote) {
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+        if (quote.status == QuoteStatus.OPEN) {
+            OutlinedButton(
+                onClick = onMarkSent,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Text(stringResource(R.string.action_mark_quote_sent))
+            }
+        }
     }
 }
 
@@ -459,6 +478,7 @@ private fun QuoteSummaryRow(quote: Quote) {
 private fun quoteStatusLabel(status: QuoteStatus): String = stringResource(
     when (status) {
         QuoteStatus.OPEN -> R.string.quote_status_open
+        QuoteStatus.SENT -> R.string.quote_status_sent
         QuoteStatus.APPROVED -> R.string.quote_status_approved
         QuoteStatus.REJECTED -> R.string.quote_status_rejected
         QuoteStatus.PAID -> R.string.quote_status_paid
@@ -470,6 +490,7 @@ private fun quoteFilterLabel(filter: QuoteStatusFilter): String = stringResource
     when (filter) {
         QuoteStatusFilter.ALL -> R.string.action_quote_filter_all
         QuoteStatusFilter.OPEN -> R.string.action_quote_filter_open
+        QuoteStatusFilter.SENT -> R.string.action_quote_filter_sent
         QuoteStatusFilter.APPROVED -> R.string.action_quote_filter_approved
         QuoteStatusFilter.PAID -> R.string.action_quote_filter_paid
     },

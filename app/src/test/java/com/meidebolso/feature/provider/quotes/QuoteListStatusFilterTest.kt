@@ -30,14 +30,15 @@ class QuoteListStatusFilterTest {
     }
 
     @Test
-    fun onCycleStatusFilter_showsOnlyOpenThenApproved() = runTest(dispatcher) {
+    fun onCycleStatusFilter_showsOnlyOpenThenSent() = runTest(dispatcher) {
         val viewModel = QuoteListViewModel(
             FakeQuoteRepository(
                 Result.success(
                     listOf(
                         quote("1", QuoteStatus.OPEN),
-                        quote("2", QuoteStatus.APPROVED),
-                        quote("3", QuoteStatus.PAID),
+                        quote("2", QuoteStatus.SENT),
+                        quote("3", QuoteStatus.APPROVED),
+                        quote("4", QuoteStatus.PAID),
                     ),
                 ),
             ),
@@ -53,7 +54,7 @@ class QuoteListStatusFilterTest {
         viewModel.onCycleStatusFilter()
         advanceUntilIdle()
         state = viewModel.uiState.value as QuoteListUiState.Success
-        assertThat(state.content.statusFilter).isEqualTo(QuoteStatusFilter.APPROVED)
+        assertThat(state.content.statusFilter).isEqualTo(QuoteStatusFilter.SENT)
         assertThat(state.content.visibleQuotes.map { it.id }).containsExactly("2")
     }
 
