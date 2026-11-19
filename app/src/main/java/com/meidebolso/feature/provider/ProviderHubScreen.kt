@@ -398,22 +398,30 @@ private fun DasEstimateBlock(state: DasEstimateUiState.Ready) {
         modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        Text(
-            text = stringResource(
-                R.string.provider_das_supporting,
-                state.estimate.paidRevenue.formatBrl(),
-                ratePercent,
-            ),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Text(
-            text = stringResource(
-                R.string.provider_das_due,
-                state.estimate.dasDue.formatBrl(),
-            ),
-            style = MaterialTheme.typography.titleMedium,
-        )
+        if (state.estimate.paidRevenue.isZero()) {
+            Text(
+                text = stringResource(R.string.provider_das_zero_revenue),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        } else {
+            Text(
+                text = stringResource(
+                    R.string.provider_das_supporting,
+                    state.estimate.paidRevenue.formatBrl(),
+                    ratePercent,
+                ),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Text(
+                text = stringResource(
+                    R.string.provider_das_due,
+                    state.estimate.dasDue.formatBrl(),
+                ),
+                style = MaterialTheme.typography.titleMedium,
+            )
+        }
     }
 }
 
