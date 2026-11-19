@@ -1,3 +1,13 @@
 <resources>
     <string name="app_name">MEI de Bolso</string>
+    <string name="demo_profile_headline">Escolha o perfil de demonstração</string>
+    <string name="demo_profile_supporting">Troque entre prestador e cliente. O último perfil fica salvo neste dispositivo.</string>
+    <string name="demo_profile_provider">Prestador</string>
+    <string name="demo_profile_client">Cliente</string>
+    <string name="action_switch_demo_profile">Trocar perfil de demonstração</string>
+    <string name="demo_profile_loading">Carregando perfil de demonstração</string>
+    <string name="provider_hub_title">Experiência do prestador</string>
+    <string name="provider_hub_supporting">Em breve: serviços, clientes, orçamentos, recibos e estimativa do DAS.</string>
+    <string name="client_hub_title">Experiência do cliente</string>
+    <string name="client_hub_supporting">Em breve: orçamentos recebidos, aprovação e comprovantes de pagamento.</string>
 </resources>
