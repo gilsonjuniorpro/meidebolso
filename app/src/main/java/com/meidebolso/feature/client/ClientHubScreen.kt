@@ -214,7 +214,13 @@ private fun ClientQuoteRow(
             }
         }
         if (quote.status == QuoteStatus.APPROVED) {
-            Button(onClick = onPay, modifier = Modifier.fillMaxWidth()) {
+            val payA11y = stringResource(R.string.a11y_pay_quote, quote.serviceName)
+            Button(
+                onClick = onPay,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .semantics { contentDescription = payA11y },
+            ) {
                 Text(stringResource(R.string.action_pay_quote))
             }
         }
