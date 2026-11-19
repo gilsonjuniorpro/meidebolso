@@ -10,6 +10,12 @@
     <string name="provider_hub_supporting">Clientes, serviços e orçamentos da demonstração offline.</string>
     <string name="client_hub_title">Experiência do cliente</string>
     <string name="client_hub_supporting">Em breve: orçamentos recebidos, aprovação e comprovantes de pagamento.</string>
+    <string name="client_hub_supporting_named">Você está como %1$s. Aprove ou recuse orçamentos recebidos nesta demonstração.</string>
+    <string name="client_quotes_title">Orçamentos recebidos</string>
+    <string name="client_quotes_empty">Nenhum orçamento recebido nesta demonstração.</string>
+    <string name="client_quotes_error">Não foi possível carregar os orçamentos.</string>
+    <string name="action_approve_quote">Aprovar</string>
+    <string name="action_reject_quote">Recusar</string>
     <string name="provider_clients_title">Clientes</string>
     <string name="provider_clients_supporting">Clientes seed da demonstração offline com orçamentos abertos.</string>
     <string name="provider_clients_empty">Nenhum cliente nesta demonstração.</string>

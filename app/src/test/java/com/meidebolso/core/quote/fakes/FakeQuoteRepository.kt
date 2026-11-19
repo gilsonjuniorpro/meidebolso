@@ -10,8 +10,13 @@ class FakeQuoteRepository(
 ) : QuoteRepository {
     var createdCount: Int = 0
         private set
+    var lastUpdatedStatus: QuoteStatus? = null
+        private set
 
     override suspend fun listQuotes(): Result<List<Quote>> = listResult
+
+    override suspend fun listQuotesForClient(clientId: String): Result<List<Quote>> =
+        listQuotes().map { quotes -> quotes.filter { it.clientId == clientId } }
 
     override suspend fun createFromService(
         serviceId: String,
@@ -37,5 +42,15 @@ class FakeQuoteRepository(
             listResult = Result.success(listOf(quote) + current)
         }
         return created
+    }
+
+    override suspend fun updateStatus(quoteId: String, status: QuoteStatus): Result<Quote> {
+        lastUpdatedStatus = status
+        val current = listResult.getOrNull().orEmpty()
+        val updated = current.map {
+            if (it.id == quoteId) it.copy(status = status) else it
+        }
+        listResult = Result.success(updated)
+        return Result.success(updated.first { it.id == quoteId })
     }
 }

@@ -19,6 +19,9 @@ class QuoteRepositoryImpl @Inject constructor(
         throw QuoteError.Unavailable(it.message ?: "Quote catalog unavailable")
     }
 
+    override suspend fun listQuotesForClient(clientId: String): Result<List<Quote>> =
+        listQuotes().map { quotes -> quotes.filter { it.clientId == clientId } }
+
     override suspend fun createFromService(
         serviceId: String,
         serviceName: String,
@@ -41,6 +44,13 @@ class QuoteRepositoryImpl @Inject constructor(
     }.recoverCatching {
         throw QuoteError.Unavailable(it.message ?: "Could not create quote")
     }
+
+    override suspend fun updateStatus(quoteId: String, status: QuoteStatus): Result<Quote> =
+        runCatching {
+            toDomain(dataSource.updateQuoteStatus(quoteId, status.name))
+        }.recoverCatching {
+            throw QuoteError.Unavailable(it.message ?: "Could not update quote")
+        }
 
     private fun toDomain(dto: QuoteDto): Quote = Quote(
         id = dto.id,
