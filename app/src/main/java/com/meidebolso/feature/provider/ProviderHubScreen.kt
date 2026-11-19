@@ -87,6 +87,7 @@ fun ProviderHubRoute(
         onToggleOpenQuotesFilter = clientsVm::onToggleOpenQuotesFilter,
         onCycleQuoteStatusFilter = quotesVm::onCycleStatusFilter,
         onServiceQueryChange = servicesVm::onQueryChange,
+        onCycleServiceUnitFilter = servicesVm::onCycleUnitFilter,
         onCreateQuoteFromService = { service ->
             defaultClient?.let { client -> quotesVm.createFromService(service, client) }
         },
@@ -116,6 +117,7 @@ fun ProviderHubScreen(
     onToggleOpenQuotesFilter: () -> Unit,
     onCycleQuoteStatusFilter: () -> Unit,
     onServiceQueryChange: (String) -> Unit,
+    onCycleServiceUnitFilter: () -> Unit,
     onCreateQuoteFromService: (ServiceItem) -> Unit,
     onCreateDiscountedQuoteFromService: (ServiceItem) -> Unit,
     onMarkQuoteSent: (String) -> Unit,
@@ -219,6 +221,18 @@ fun ProviderHubScreen(
                         singleLine = true,
                         label = { Text(stringResource(R.string.provider_services_search_label)) },
                     )
+                }
+                item {
+                    OutlinedButton(
+                        onClick = onCycleServiceUnitFilter,
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Text(
+                            text = state.content.unitFilter?.let {
+                                stringResource(R.string.action_service_unit_filter, it)
+                            } ?: stringResource(R.string.action_service_unit_filter_all),
+                        )
+                    }
                 }
                 items(
                     items = state.content.visibleServices,

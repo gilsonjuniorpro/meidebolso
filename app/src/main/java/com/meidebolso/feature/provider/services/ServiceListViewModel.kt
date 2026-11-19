@@ -19,6 +19,7 @@ class ServiceListViewModel @Inject constructor(
     val uiState: StateFlow<ServiceListUiState> = _uiState.asStateFlow()
 
     private var query: String = ""
+    private var unitFilter: String? = null
     private var cached: List<ServiceItem> = emptyList()
 
     init {
@@ -34,7 +35,7 @@ class ServiceListViewModel @Inject constructor(
                     if (services.isEmpty()) {
                         ServiceListUiState.Empty
                     } else {
-                        ServiceListUiState.Success(ServiceListContent(services, query))
+                        ServiceListUiState.Success(ServiceListContent(services, query, unitFilter))
                     }
                 },
                 onFailure = { ServiceListUiState.Error(canRetry = true) },
@@ -44,13 +45,25 @@ class ServiceListViewModel @Inject constructor(
 
     fun onQueryChange(value: String) {
         query = value
+        publishContent()
+    }
+
+    fun onCycleUnitFilter() {
+        val units = cached.map { it.unitLabel }.distinct().sorted()
+        unitFilter = when (unitFilter) {
+            null -> units.firstOrNull()
+            units.lastOrNull() -> null
+            else -> units.getOrNull(units.indexOf(unitFilter) + 1)
+        }
+        publishContent()
+    }
+
+    private fun publishContent() {
         val current = _uiState.value
-        if (current is ServiceListUiState.Success) {
+        if (current is ServiceListUiState.Success || cached.isNotEmpty()) {
             _uiState.value = ServiceListUiState.Success(
-                current.content.copy(query = query),
+                ServiceListContent(cached, query, unitFilter),
             )
-        } else if (cached.isNotEmpty()) {
-            _uiState.value = ServiceListUiState.Success(ServiceListContent(cached, query))
         }
     }
 }

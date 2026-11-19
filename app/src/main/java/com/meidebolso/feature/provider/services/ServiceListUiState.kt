@@ -6,12 +6,17 @@ import java.util.Locale
 data class ServiceListContent(
     val services: List<ServiceItem>,
     val query: String = "",
+    val unitFilter: String? = null,
 ) {
     val visibleServices: List<ServiceItem>
         get() {
             val normalized = query.trim().lowercase(Locale.ROOT)
-            if (normalized.isEmpty()) return services
-            return services.filter { it.name.lowercase(Locale.ROOT).contains(normalized) }
+            return services.filter { service ->
+                val matchesQuery = normalized.isEmpty() ||
+                    service.name.lowercase(Locale.ROOT).contains(normalized)
+                val matchesUnit = unitFilter == null || service.unitLabel == unitFilter
+                matchesQuery && matchesUnit
+            }
         }
 }
 
