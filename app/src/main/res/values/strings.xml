@@ -28,6 +28,10 @@
     <string name="action_show_open_quotes_only">Só com orçamentos abertos</string>
     <string name="action_show_all_clients">Mostrar todos os clientes</string>
     <string name="action_retry">Tentar de novo</string>
+    <string name="action_reset_demo">Reiniciar demonstração</string>
+    <string name="action_enable_forced_failure">Simular falha de rede</string>
+    <string name="action_disable_forced_failure">Desligar falha de rede</string>
+    <string name="action_toggle_latency">Latência demo: %1$d ms</string>
     <string name="provider_services_title">Serviços</string>
     <string name="provider_services_empty">Nenhum serviço nesta demonstração.</string>
     <string name="provider_services_error">Não foi possível carregar os serviços.</string>
