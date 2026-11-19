@@ -1,44 +1,200 @@
 package com.meidebolso.feature.provider
-import androidx.compose.foundation.layout.*
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.meidebolso.R
+import com.meidebolso.core.client.domain.ClientSummary
 import com.meidebolso.core.money.Money
+import com.meidebolso.core.service.domain.ServiceItem
 import com.meidebolso.feature.provider.clients.ClientListUiState
 import com.meidebolso.feature.provider.clients.ClientListViewModel
 import com.meidebolso.feature.provider.services.ServiceListUiState
 import com.meidebolso.feature.provider.services.ServiceListViewModel
 
 @Composable
-fun ProviderHubRoute(onSwitchProfile: () -> Unit, modifier: Modifier = Modifier,
-  clientsVm: ClientListViewModel = hiltViewModel(),
-  servicesVm: ServiceListViewModel = hiltViewModel(),
+fun ProviderHubRoute(
+    onSwitchProfile: () -> Unit,
+    modifier: Modifier = Modifier,
+    clientsVm: ClientListViewModel = hiltViewModel(),
+    servicesVm: ServiceListViewModel = hiltViewModel(),
 ) {
-  val clients by clientsVm.uiState.collectAsStateWithLifecycle()
-  val services by servicesVm.uiState.collectAsStateWithLifecycle()
-  Column(modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-    Text(stringResource(R.string.provider_hub_title), style = MaterialTheme.typography.headlineMedium)
-    OutlinedButton(onClick = onSwitchProfile, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.action_switch_demo_profile)) }
-    Text(stringResource(R.string.provider_clients_title), style = MaterialTheme.typography.titleLarge)
-    when (val c = clients) {
-      is ClientListUiState.Success -> c.clients.forEach { Text("${it.displayName} · ${it.openQuotes} abertos") }
-      ClientListUiState.Loading -> CircularProgressIndicator()
-      else -> Text(stringResource(R.string.provider_clients_empty))
+    val clients by clientsVm.uiState.collectAsStateWithLifecycle()
+    val services by servicesVm.uiState.collectAsStateWithLifecycle()
+    ProviderHubScreen(
+        clientsState = clients,
+        servicesState = services,
+        onRetryClients = clientsVm::refresh,
+        onRetryServices = servicesVm::refresh,
+        onSwitchProfile = onSwitchProfile,
+        modifier = modifier,
+    )
+}
+
+@Composable
+fun ProviderHubScreen(
+    clientsState: ClientListUiState,
+    servicesState: ServiceListUiState,
+    onRetryClients: () -> Unit,
+    onRetryServices: () -> Unit,
+    onSwitchProfile: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    LazyColumn(
+        modifier = modifier
+            .fillMaxSize()
+            .padding(24.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        item {
+            Text(
+                text = stringResource(R.string.provider_hub_title),
+                style = MaterialTheme.typography.headlineMedium,
+            )
+        }
+        item {
+            Text(
+                text = stringResource(R.string.provider_hub_supporting),
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        item {
+            OutlinedButton(
+                onClick = onSwitchProfile,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Text(stringResource(R.string.action_switch_demo_profile))
+            }
+        }
+
+        item {
+            Text(
+                text = stringResource(R.string.provider_clients_title),
+                style = MaterialTheme.typography.titleLarge,
+            )
+        }
+        when (val state = clientsState) {
+            ClientListUiState.Loading -> item { HubLoading() }
+            ClientListUiState.Empty -> item {
+                Text(stringResource(R.string.provider_clients_empty))
+            }
+            is ClientListUiState.Error -> item {
+                HubError(
+                    message = stringResource(R.string.provider_clients_error),
+                    canRetry = state.canRetry,
+                    onRetry = onRetryClients,
+                )
+            }
+            is ClientListUiState.Success -> items(
+                items = state.clients,
+                key = { "client-${it.id}" },
+            ) { client ->
+                ClientSummaryRow(client)
+            }
+        }
+
+        item {
+            Text(
+                text = stringResource(R.string.provider_services_title),
+                style = MaterialTheme.typography.titleLarge,
+            )
+        }
+        when (val state = servicesState) {
+            ServiceListUiState.Loading -> item { HubLoading() }
+            ServiceListUiState.Empty -> item {
+                Text(stringResource(R.string.provider_services_empty))
+            }
+            is ServiceListUiState.Error -> item {
+                HubError(
+                    message = stringResource(R.string.provider_services_error),
+                    canRetry = state.canRetry,
+                    onRetry = onRetryServices,
+                )
+            }
+            is ServiceListUiState.Success -> items(
+                items = state.services,
+                key = { "service-${it.id}" },
+            ) { service ->
+                ServiceSummaryRow(service)
+            }
+        }
+
+        item { Spacer(Modifier.height(8.dp)) }
     }
-    Text(stringResource(R.string.provider_services_title), style = MaterialTheme.typography.titleLarge)
-    when (val s = services) {
-      is ServiceListUiState.Success -> s.services.forEach {
-        Text("${it.name} · ${Money(it.priceMinor).formatBrl()} / ${it.unitLabel}")
-      }
-      ServiceListUiState.Loading -> CircularProgressIndicator()
-      else -> Text(stringResource(R.string.provider_services_empty))
+}
+
+@Composable
+private fun HubLoading() {
+    CircularProgressIndicator(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 8.dp)
+            .semantics { contentDescription = "loading" },
+    )
+}
+
+@Composable
+private fun HubError(
+    message: String,
+    canRetry: Boolean,
+    onRetry: () -> Unit,
+) {
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalAlignment = Alignment.Start,
+    ) {
+        Text(text = message, color = MaterialTheme.colorScheme.error)
+        if (canRetry) {
+            Button(onClick = onRetry, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.action_retry))
+            }
+        }
     }
-  }
+}
+
+@Composable
+private fun ClientSummaryRow(client: ClientSummary) {
+    Column(modifier = Modifier.fillMaxWidth()) {
+        Text(client.displayName, style = MaterialTheme.typography.titleMedium)
+        Text(
+            text = stringResource(R.string.provider_client_open_quotes, client.openQuotes),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+@Composable
+private fun ServiceSummaryRow(service: ServiceItem) {
+    Column(modifier = Modifier.fillMaxWidth()) {
+        Text(service.name, style = MaterialTheme.typography.titleMedium)
+        Text(
+            text = "${Money(service.priceMinor).formatBrl()} / ${service.unitLabel}",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
 }
