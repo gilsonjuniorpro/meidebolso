@@ -4,6 +4,8 @@ data class Money(
     val amountMinor: Long,
     val currencyCode: String = "BRL",
 ) {
+    fun isZero(): Boolean = amountMinor == 0L
+
     fun formatBrl(): String {
         val reais = amountMinor / 100
         val cents = kotlin.math.abs(amountMinor % 100)
