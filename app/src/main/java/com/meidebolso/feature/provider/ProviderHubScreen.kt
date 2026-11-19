@@ -30,6 +30,7 @@ import com.meidebolso.core.client.domain.ClientSummary
 import com.meidebolso.core.money.Money
 import com.meidebolso.core.quote.domain.Quote
 import com.meidebolso.core.quote.domain.QuoteStatus
+import com.meidebolso.core.quote.domain.QuoteSummaryText
 import com.meidebolso.core.receipt.domain.Receipt
 import com.meidebolso.core.service.domain.ServiceItem
 import com.meidebolso.feature.provider.clients.ClientListUiState
@@ -502,6 +503,11 @@ private fun QuoteSummaryRow(
         Text(
             text = "${Money(quote.amountMinor).formatBrl()} · ${quoteStatusLabel(quote.status)}",
             style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Text(
+            text = QuoteSummaryText.format(quote),
+            style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         if (quote.status == QuoteStatus.OPEN) {
