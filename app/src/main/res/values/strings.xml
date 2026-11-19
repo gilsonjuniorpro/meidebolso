@@ -15,6 +15,8 @@
     <string name="provider_clients_empty">Nenhum cliente nesta demonstração.</string>
     <string name="provider_clients_error">Não foi possível carregar os clientes.</string>
     <string name="provider_client_open_quotes">%1$d orçamentos abertos</string>
+    <string name="action_show_open_quotes_only">Só com orçamentos abertos</string>
+    <string name="action_show_all_clients">Mostrar todos os clientes</string>
     <string name="action_retry">Tentar de novo</string>
     <string name="provider_services_title">Serviços</string>
     <string name="provider_services_empty">Nenhum serviço nesta demonstração.</string>

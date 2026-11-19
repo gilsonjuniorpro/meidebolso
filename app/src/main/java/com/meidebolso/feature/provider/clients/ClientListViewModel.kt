@@ -1,24 +1,57 @@
 package com.meidebolso.feature.provider.clients
+
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.meidebolso.core.client.domain.ClientRepository
+import com.meidebolso.core.client.domain.ClientSummary
 import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
-import javax.inject.Inject
+
 @HiltViewModel
-class ClientListViewModel @Inject constructor(private val clientRepository: ClientRepository) : ViewModel() {
+class ClientListViewModel @Inject constructor(
+    private val clientRepository: ClientRepository,
+) : ViewModel() {
     private val _uiState = MutableStateFlow<ClientListUiState>(ClientListUiState.Loading)
     val uiState: StateFlow<ClientListUiState> = _uiState.asStateFlow()
-    init { refresh() }
+
+    private var showOnlyOpenQuotes = false
+    private var cached: List<ClientSummary> = emptyList()
+
+    init {
+        refresh()
+    }
+
     fun refresh() {
         viewModelScope.launch {
             _uiState.value = ClientListUiState.Loading
             _uiState.value = clientRepository.listClients().fold(
-                onSuccess = { if (it.isEmpty()) ClientListUiState.Empty else ClientListUiState.Success(it) },
-                onFailure = { ClientListUiState.Error(true) },
+                onSuccess = { clients ->
+                    cached = clients
+                    if (clients.isEmpty()) {
+                        ClientListUiState.Empty
+                    } else {
+                        ClientListUiState.Success(ClientListContent(clients, showOnlyOpenQuotes))
+                    }
+                },
+                onFailure = { ClientListUiState.Error(canRetry = true) },
+            )
+        }
+    }
+
+    fun onToggleOpenQuotesFilter() {
+        showOnlyOpenQuotes = !showOnlyOpenQuotes
+        val current = _uiState.value
+        if (current is ClientListUiState.Success) {
+            _uiState.value = ClientListUiState.Success(
+                current.content.copy(showOnlyOpenQuotes = showOnlyOpenQuotes),
+            )
+        } else if (cached.isNotEmpty()) {
+            _uiState.value = ClientListUiState.Success(
+                ClientListContent(cached, showOnlyOpenQuotes),
             )
         }
     }

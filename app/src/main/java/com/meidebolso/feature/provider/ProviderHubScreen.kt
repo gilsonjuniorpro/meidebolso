@@ -47,6 +47,7 @@ fun ProviderHubRoute(
         servicesState = services,
         onRetryClients = clientsVm::refresh,
         onRetryServices = servicesVm::refresh,
+        onToggleOpenQuotesFilter = clientsVm::onToggleOpenQuotesFilter,
         onSwitchProfile = onSwitchProfile,
         modifier = modifier,
     )
@@ -58,6 +59,7 @@ fun ProviderHubScreen(
     servicesState: ServiceListUiState,
     onRetryClients: () -> Unit,
     onRetryServices: () -> Unit,
+    onToggleOpenQuotesFilter: () -> Unit,
     onSwitchProfile: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -107,11 +109,27 @@ fun ProviderHubScreen(
                     onRetry = onRetryClients,
                 )
             }
-            is ClientListUiState.Success -> items(
-                items = state.clients,
-                key = { "client-${it.id}" },
-            ) { client ->
-                ClientSummaryRow(client)
+            is ClientListUiState.Success -> {
+                item {
+                    OutlinedButton(
+                        onClick = onToggleOpenQuotesFilter,
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Text(
+                            text = if (state.content.showOnlyOpenQuotes) {
+                                stringResource(R.string.action_show_all_clients)
+                            } else {
+                                stringResource(R.string.action_show_open_quotes_only)
+                            },
+                        )
+                    }
+                }
+                items(
+                    items = state.content.visibleClients,
+                    key = { "client-${it.id}" },
+                ) { client ->
+                    ClientSummaryRow(client)
+                }
             }
         }
 

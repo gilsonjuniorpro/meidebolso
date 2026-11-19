@@ -14,6 +14,7 @@ class ClientListViewModelTest {
   @Test fun init_success() = runTest(dispatcher) {
     val vm = ClientListViewModel(FakeClientRepository(Result.success(listOf(ClientSummary("1","Ana","(11)",1)))))
     advanceUntilIdle()
-    assertThat(vm.uiState.value).isInstanceOf(ClientListUiState.Success::class.java)
+    val state = vm.uiState.value as ClientListUiState.Success
+    assertThat(state.content.visibleClients).hasSize(1)
   }
 }
