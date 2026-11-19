@@ -66,4 +66,7 @@
     <string name="quote_status_paid">Pago</string>
     <string name="action_mark_quote_sent">Marcar como enviado</string>
     <string name="action_quote_filter_sent">Filtro: só enviados</string>
+    <string name="a11y_create_quote">Criar orçamento para %1$s</string>
+    <string name="a11y_mark_quote_sent">Marcar orçamento de %1$s como enviado</string>
+    <string name="a11y_pay_quote">Pagar orçamento %1$s</string>
 </resources>

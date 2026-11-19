@@ -468,9 +468,12 @@ private fun ServiceSummaryRow(
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+        val createQuoteA11y = stringResource(R.string.a11y_create_quote, service.name)
         OutlinedButton(
             onClick = onCreateQuote,
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .semantics { contentDescription = createQuoteA11y },
         ) {
             Text(stringResource(R.string.action_create_quote_from_service))
         }
@@ -502,9 +505,12 @@ private fun QuoteSummaryRow(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         if (quote.status == QuoteStatus.OPEN) {
+            val markSentA11y = stringResource(R.string.a11y_mark_quote_sent, quote.clientName)
             OutlinedButton(
                 onClick = onMarkSent,
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .semantics { contentDescription = markSentA11y },
             ) {
                 Text(stringResource(R.string.action_mark_quote_sent))
             }
