@@ -47,6 +47,7 @@
     <string name="provider_services_empty">Nenhum serviço nesta demonstração.</string>
     <string name="provider_services_error">Não foi possível carregar os serviços.</string>
     <string name="provider_services_search_label">Buscar serviço</string>
+    <string name="provider_services_filter_empty">Nenhum serviço corresponde à busca/filtro.</string>
     <string name="action_service_unit_filter_all">Filtro unidade: todas</string>
     <string name="action_service_unit_filter">Filtro unidade: %1$s</string>
     <string name="action_create_quote_from_service">Criar orçamento</string>
