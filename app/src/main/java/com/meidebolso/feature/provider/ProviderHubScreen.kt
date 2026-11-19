@@ -41,6 +41,8 @@ import com.meidebolso.feature.provider.quotes.QuoteListViewModel
 import com.meidebolso.feature.provider.quotes.QuoteStatusFilter
 import com.meidebolso.feature.provider.receipts.ReceiptListUiState
 import com.meidebolso.feature.provider.receipts.ReceiptListViewModel
+import com.meidebolso.feature.provider.revenue.PaidRevenueUiState
+import com.meidebolso.feature.provider.revenue.PaidRevenueViewModel
 import com.meidebolso.feature.provider.services.ServiceListUiState
 import com.meidebolso.feature.provider.services.ServiceListViewModel
 
@@ -53,12 +55,14 @@ fun ProviderHubRoute(
     quotesVm: QuoteListViewModel = hiltViewModel(),
     receiptsVm: ReceiptListViewModel = hiltViewModel(),
     dasVm: DasEstimateViewModel = hiltViewModel(),
+    revenueVm: PaidRevenueViewModel = hiltViewModel(),
 ) {
     val clients by clientsVm.uiState.collectAsStateWithLifecycle()
     val services by servicesVm.uiState.collectAsStateWithLifecycle()
     val quotes by quotesVm.uiState.collectAsStateWithLifecycle()
     val receipts by receiptsVm.uiState.collectAsStateWithLifecycle()
     val das by dasVm.uiState.collectAsStateWithLifecycle()
+    val revenue by revenueVm.uiState.collectAsStateWithLifecycle()
     val defaultClient = (clients as? ClientListUiState.Success)
         ?.content
         ?.clients
@@ -69,14 +73,17 @@ fun ProviderHubRoute(
         quotesState = quotes,
         receiptsState = receipts,
         dasState = das,
+        revenueState = revenue,
         onRetryClients = clientsVm::refresh,
         onRetryServices = servicesVm::refresh,
         onRetryQuotes = quotesVm::refresh,
         onRetryReceipts = {
             receiptsVm.refresh()
             dasVm.refresh()
+            revenueVm.refresh()
         },
         onRetryDas = dasVm::refresh,
+        onRetryRevenue = revenueVm::refresh,
         onToggleOpenQuotesFilter = clientsVm::onToggleOpenQuotesFilter,
         onCycleQuoteStatusFilter = quotesVm::onCycleStatusFilter,
         onServiceQueryChange = servicesVm::onQueryChange,
@@ -95,11 +102,13 @@ fun ProviderHubScreen(
     quotesState: QuoteListUiState,
     receiptsState: ReceiptListUiState,
     dasState: DasEstimateUiState,
+    revenueState: PaidRevenueUiState,
     onRetryClients: () -> Unit,
     onRetryServices: () -> Unit,
     onRetryQuotes: () -> Unit,
     onRetryReceipts: () -> Unit,
     onRetryDas: () -> Unit,
+    onRetryRevenue: () -> Unit,
     onToggleOpenQuotesFilter: () -> Unit,
     onCycleQuoteStatusFilter: () -> Unit,
     onServiceQueryChange: (String) -> Unit,
@@ -276,6 +285,42 @@ fun ProviderHubScreen(
                 key = { "receipt-${it.id}" },
             ) { receipt ->
                 ReceiptSummaryRow(receipt)
+            }
+        }
+
+        item {
+            Text(
+                text = stringResource(R.string.provider_revenue_title),
+                style = MaterialTheme.typography.titleLarge,
+            )
+        }
+        when (val state = revenueState) {
+            PaidRevenueUiState.Loading -> item { HubLoading() }
+            is PaidRevenueUiState.Error -> item {
+                HubError(
+                    message = stringResource(R.string.provider_revenue_error),
+                    canRetry = state.canRetry,
+                    onRetry = onRetryRevenue,
+                )
+            }
+            is PaidRevenueUiState.Ready -> item {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(
+                        text = stringResource(
+                            R.string.provider_revenue_total,
+                            state.totalPaid.formatBrl(),
+                        ),
+                        style = MaterialTheme.typography.titleMedium,
+                    )
+                    Text(
+                        text = stringResource(
+                            R.string.provider_revenue_count,
+                            state.receiptCount,
+                        ),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
         }
 
