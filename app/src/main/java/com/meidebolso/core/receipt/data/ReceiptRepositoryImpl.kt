@@ -21,6 +21,9 @@ class ReceiptRepositoryImpl @Inject constructor(
         throw ReceiptError.Unavailable(it.message ?: "Receipt catalog unavailable")
     }
 
+    override suspend fun listReceiptsForClient(clientName: String): Result<List<Receipt>> =
+        listReceipts().map { receipts -> receipts.filter { it.clientName == clientName } }
+
     override suspend fun payApprovedQuote(quoteId: String): Result<Receipt> = runCatching {
         val quote = quoteRepository.listQuotes().getOrThrow().firstOrNull { it.id == quoteId }
             ?: error("Quote not found: $quoteId")
