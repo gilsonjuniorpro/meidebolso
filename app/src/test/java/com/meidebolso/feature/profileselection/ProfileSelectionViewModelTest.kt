@@ -1,6 +1,7 @@
 package com.meidebolso.feature.profileselection
 
 import com.google.common.truth.Truth.assertThat
+import com.meidebolso.core.demo.DemoNetworkSimulator
 import com.meidebolso.core.demo.domain.DemoProfile
 import com.meidebolso.core.demo.fakes.FakeDemoSessionRepository
 import kotlinx.coroutines.Dispatchers
@@ -32,7 +33,7 @@ class ProfileSelectionViewModelTest {
     @Test
     fun init_exposesPersistedProfileWhenPresent() = runTest(dispatcher) {
         val repository = FakeDemoSessionRepository(initialProfile = DemoProfile.PROVIDER)
-        val viewModel = ProfileSelectionViewModel(repository)
+        val viewModel = ProfileSelectionViewModel(repository, DemoNetworkSimulator())
 
         advanceUntilIdle()
 
@@ -46,7 +47,7 @@ class ProfileSelectionViewModelTest {
     @Test
     fun onProfileSelected_updatesSessionAndUiState() = runTest(dispatcher) {
         val repository = FakeDemoSessionRepository()
-        val viewModel = ProfileSelectionViewModel(repository)
+        val viewModel = ProfileSelectionViewModel(repository, DemoNetworkSimulator())
         advanceUntilIdle()
 
         viewModel.onProfileSelected(DemoProfile.CLIENT)
@@ -54,5 +55,43 @@ class ProfileSelectionViewModelTest {
 
         assertThat(repository.activeProfile.value).isEqualTo(DemoProfile.CLIENT)
         assertThat(viewModel.uiState.value.selectedProfile).isEqualTo(DemoProfile.CLIENT)
+    }
+
+    @Test
+    fun onToggleForceFailure_updatesSimulatorAndUi() = runTest(dispatcher) {
+        val simulator = DemoNetworkSimulator()
+        val viewModel = ProfileSelectionViewModel(FakeDemoSessionRepository(), simulator)
+        advanceUntilIdle()
+
+        viewModel.onToggleForceFailure()
+
+        assertThat(simulator.forceFailure).isTrue()
+        assertThat(viewModel.uiState.value.forceFailure).isTrue()
+    }
+
+    @Test
+    fun onToggleHighLatency_switchesBetweenDefaultAndHigh() = runTest(dispatcher) {
+        val simulator = DemoNetworkSimulator()
+        val viewModel = ProfileSelectionViewModel(FakeDemoSessionRepository(), simulator)
+        advanceUntilIdle()
+
+        viewModel.onToggleHighLatency()
+        assertThat(simulator.latencyMillis).isEqualTo(2_000L)
+
+        viewModel.onToggleHighLatency()
+        assertThat(simulator.latencyMillis).isEqualTo(DemoNetworkSimulator.DEFAULT_LATENCY_MILLIS)
+    }
+
+    @Test
+    fun onResetDemo_clearsSession() = runTest(dispatcher) {
+        val repository = FakeDemoSessionRepository(initialProfile = DemoProfile.CLIENT)
+        val viewModel = ProfileSelectionViewModel(repository, DemoNetworkSimulator())
+        advanceUntilIdle()
+
+        viewModel.onResetDemo()
+        advanceUntilIdle()
+
+        assertThat(repository.resetCount).isEqualTo(1)
+        assertThat(repository.activeProfile.value).isNull()
     }
 }
