@@ -59,7 +59,7 @@ class QuoteCreateViewModelTest {
 
         assertThat(repository.createdCount).isEqualTo(1)
         val state = viewModel.uiState.value as QuoteListUiState.Success
-        assertThat(state.quotes.first().id).isEqualTo("qt_new")
-        assertThat(state.quotes.first().amountMinor).isEqualTo(18000)
+        assertThat(state.content.visibleQuotes.first().id).isEqualTo("qt_new")
+        assertThat(state.content.visibleQuotes.first().amountMinor).isEqualTo(18000)
     }
 }

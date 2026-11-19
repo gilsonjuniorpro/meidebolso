@@ -51,8 +51,8 @@ class QuoteListViewModelTest {
         advanceUntilIdle()
 
         val state = viewModel.uiState.value as QuoteListUiState.Success
-        assertThat(state.quotes).hasSize(1)
-        assertThat(state.quotes.first().amountMinor).isEqualTo(18000)
+        assertThat(state.content.visibleQuotes).hasSize(1)
+        assertThat(state.content.visibleQuotes.first().amountMinor).isEqualTo(18000)
     }
 
     @Test
