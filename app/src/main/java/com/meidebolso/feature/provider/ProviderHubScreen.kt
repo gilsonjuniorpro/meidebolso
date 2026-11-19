@@ -235,15 +235,21 @@ fun ProviderHubScreen(
                         )
                     }
                 }
-                items(
-                    items = state.content.visibleServices,
-                    key = { "service-${it.id}" },
-                ) { service ->
-                    ServiceSummaryRow(
-                        service = service,
-                        onCreateQuote = { onCreateQuoteFromService(service) },
-                        onCreateDiscountedQuote = { onCreateDiscountedQuoteFromService(service) },
-                    )
+                if (state.content.visibleServices.isEmpty()) {
+                    item {
+                        Text(stringResource(R.string.provider_services_filter_empty))
+                    }
+                } else {
+                    items(
+                        items = state.content.visibleServices,
+                        key = { "service-${it.id}" },
+                    ) { service ->
+                        ServiceSummaryRow(
+                            service = service,
+                            onCreateQuote = { onCreateQuoteFromService(service) },
+                            onCreateDiscountedQuote = { onCreateDiscountedQuoteFromService(service) },
+                        )
+                    }
                 }
             }
         }
