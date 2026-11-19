@@ -7,7 +7,7 @@
     <string name="action_switch_demo_profile">Trocar perfil de demonstração</string>
     <string name="demo_profile_loading">Carregando perfil de demonstração</string>
     <string name="provider_hub_title">Experiência do prestador</string>
-    <string name="provider_hub_supporting">Lista de clientes da demonstração. Em breve: orçamentos e recibos.</string>
+    <string name="provider_hub_supporting">Clientes e serviços da demonstração. Em breve: orçamentos.</string>
     <string name="client_hub_title">Experiência do cliente</string>
     <string name="client_hub_supporting">Em breve: orçamentos recebidos, aprovação e comprovantes de pagamento.</string>
     <string name="provider_clients_title">Clientes</string>
@@ -16,4 +16,6 @@
     <string name="provider_clients_error">Não foi possível carregar os clientes.</string>
     <string name="provider_client_open_quotes">%1$d orçamentos abertos</string>
     <string name="action_retry">Tentar de novo</string>
+    <string name="provider_services_title">Serviços</string>
+    <string name="provider_services_empty">Nenhum serviço nesta demonstração.</string>
 </resources>
