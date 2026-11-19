@@ -48,6 +48,10 @@ fun ProviderHubRoute(
     val clients by clientsVm.uiState.collectAsStateWithLifecycle()
     val services by servicesVm.uiState.collectAsStateWithLifecycle()
     val quotes by quotesVm.uiState.collectAsStateWithLifecycle()
+    val defaultClient = (clients as? ClientListUiState.Success)
+        ?.content
+        ?.clients
+        ?.firstOrNull()
     ProviderHubScreen(
         clientsState = clients,
         servicesState = services,
@@ -56,6 +60,9 @@ fun ProviderHubRoute(
         onRetryServices = servicesVm::refresh,
         onRetryQuotes = quotesVm::refresh,
         onToggleOpenQuotesFilter = clientsVm::onToggleOpenQuotesFilter,
+        onCreateQuoteFromService = { service ->
+            defaultClient?.let { client -> quotesVm.createFromService(service, client) }
+        },
         onSwitchProfile = onSwitchProfile,
         modifier = modifier,
     )
@@ -70,6 +77,7 @@ fun ProviderHubScreen(
     onRetryServices: () -> Unit,
     onRetryQuotes: () -> Unit,
     onToggleOpenQuotesFilter: () -> Unit,
+    onCreateQuoteFromService: (ServiceItem) -> Unit,
     onSwitchProfile: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -165,7 +173,10 @@ fun ProviderHubScreen(
                 items = state.services,
                 key = { "service-${it.id}" },
             ) { service ->
-                ServiceSummaryRow(service)
+                ServiceSummaryRow(
+                    service = service,
+                    onCreateQuote = { onCreateQuoteFromService(service) },
+                )
             }
         }
 
@@ -242,14 +253,26 @@ private fun ClientSummaryRow(client: ClientSummary) {
 }
 
 @Composable
-private fun ServiceSummaryRow(service: ServiceItem) {
-    Column(modifier = Modifier.fillMaxWidth()) {
+private fun ServiceSummaryRow(
+    service: ServiceItem,
+    onCreateQuote: () -> Unit,
+) {
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
         Text(service.name, style = MaterialTheme.typography.titleMedium)
         Text(
             text = "${Money(service.priceMinor).formatBrl()} / ${service.unitLabel}",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+        OutlinedButton(
+            onClick = onCreateQuote,
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Text(stringResource(R.string.action_create_quote_from_service))
+        }
     }
 }
 

@@ -21,6 +21,7 @@
     <string name="provider_services_title">Serviços</string>
     <string name="provider_services_empty">Nenhum serviço nesta demonstração.</string>
     <string name="provider_services_error">Não foi possível carregar os serviços.</string>
+    <string name="action_create_quote_from_service">Criar orçamento</string>
     <string name="provider_quotes_title">Orçamentos</string>
     <string name="provider_quotes_empty">Nenhum orçamento nesta demonstração.</string>
     <string name="provider_quotes_error">Não foi possível carregar os orçamentos.</string>

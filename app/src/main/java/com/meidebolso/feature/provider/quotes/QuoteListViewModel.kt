@@ -2,7 +2,9 @@ package com.meidebolso.feature.provider.quotes
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.meidebolso.core.client.domain.ClientSummary
 import com.meidebolso.core.quote.domain.QuoteRepository
+import com.meidebolso.core.service.domain.ServiceItem
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -30,6 +32,19 @@ class QuoteListViewModel @Inject constructor(
                 },
                 onFailure = { QuoteListUiState.Error(canRetry = true) },
             )
+        }
+    }
+
+    fun createFromService(service: ServiceItem, client: ClientSummary) {
+        viewModelScope.launch {
+            quoteRepository.createFromService(
+                serviceId = service.id,
+                serviceName = service.name,
+                amountMinor = service.priceMinor,
+                clientId = client.id,
+                clientName = client.displayName,
+            )
+            refresh()
         }
     }
 }

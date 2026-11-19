@@ -18,8 +18,13 @@ class MockQuoteApi @Inject constructor(
         ListQuotesResponseDto(quotes = quotes.toList())
     }
 
-    internal fun replaceAll(next: List<QuoteDto>) {
+    override suspend fun createQuote(quote: QuoteDto): QuoteDto = networkSimulator.run {
+        quotes.add(0, quote)
+        quote
+    }
+
+    fun resetToSeed() {
         quotes.clear()
-        quotes.addAll(next)
+        quotes.addAll(QuoteSeed.quotes)
     }
 }
