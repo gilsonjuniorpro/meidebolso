@@ -20,6 +20,10 @@
     <string name="provider_receipts_title">Recibos</string>
     <string name="provider_receipts_empty">Nenhum recibo nesta demonstração.</string>
     <string name="provider_receipts_error">Não foi possível carregar os recibos.</string>
+    <string name="provider_das_title">Estimativa DAS (demo)</string>
+    <string name="provider_das_supporting">%1$s de receita paga · alíquota demo %2$d%%</string>
+    <string name="provider_das_due">DAS estimado: %1$s</string>
+    <string name="provider_das_error">Não foi possível calcular o DAS.</string>
     <string name="provider_clients_title">Clientes</string>
     <string name="provider_clients_supporting">Clientes seed da demonstração offline com orçamentos abertos.</string>
     <string name="provider_clients_empty">Nenhum cliente nesta demonstração.</string>

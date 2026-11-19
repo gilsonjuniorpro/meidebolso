@@ -33,6 +33,8 @@ import com.meidebolso.core.receipt.domain.Receipt
 import com.meidebolso.core.service.domain.ServiceItem
 import com.meidebolso.feature.provider.clients.ClientListUiState
 import com.meidebolso.feature.provider.clients.ClientListViewModel
+import com.meidebolso.feature.provider.das.DasEstimateUiState
+import com.meidebolso.feature.provider.das.DasEstimateViewModel
 import com.meidebolso.feature.provider.quotes.QuoteListUiState
 import com.meidebolso.feature.provider.quotes.QuoteListViewModel
 import com.meidebolso.feature.provider.receipts.ReceiptListUiState
@@ -48,11 +50,13 @@ fun ProviderHubRoute(
     servicesVm: ServiceListViewModel = hiltViewModel(),
     quotesVm: QuoteListViewModel = hiltViewModel(),
     receiptsVm: ReceiptListViewModel = hiltViewModel(),
+    dasVm: DasEstimateViewModel = hiltViewModel(),
 ) {
     val clients by clientsVm.uiState.collectAsStateWithLifecycle()
     val services by servicesVm.uiState.collectAsStateWithLifecycle()
     val quotes by quotesVm.uiState.collectAsStateWithLifecycle()
     val receipts by receiptsVm.uiState.collectAsStateWithLifecycle()
+    val das by dasVm.uiState.collectAsStateWithLifecycle()
     val defaultClient = (clients as? ClientListUiState.Success)
         ?.content
         ?.clients
@@ -62,10 +66,15 @@ fun ProviderHubRoute(
         servicesState = services,
         quotesState = quotes,
         receiptsState = receipts,
+        dasState = das,
         onRetryClients = clientsVm::refresh,
         onRetryServices = servicesVm::refresh,
         onRetryQuotes = quotesVm::refresh,
-        onRetryReceipts = receiptsVm::refresh,
+        onRetryReceipts = {
+            receiptsVm.refresh()
+            dasVm.refresh()
+        },
+        onRetryDas = dasVm::refresh,
         onToggleOpenQuotesFilter = clientsVm::onToggleOpenQuotesFilter,
         onCreateQuoteFromService = { service ->
             defaultClient?.let { client -> quotesVm.createFromService(service, client) }
@@ -81,10 +90,12 @@ fun ProviderHubScreen(
     servicesState: ServiceListUiState,
     quotesState: QuoteListUiState,
     receiptsState: ReceiptListUiState,
+    dasState: DasEstimateUiState,
     onRetryClients: () -> Unit,
     onRetryServices: () -> Unit,
     onRetryQuotes: () -> Unit,
     onRetryReceipts: () -> Unit,
+    onRetryDas: () -> Unit,
     onToggleOpenQuotesFilter: () -> Unit,
     onCreateQuoteFromService: (ServiceItem) -> Unit,
     onSwitchProfile: () -> Unit,
@@ -241,7 +252,53 @@ fun ProviderHubScreen(
             }
         }
 
+        item {
+            Text(
+                text = stringResource(R.string.provider_das_title),
+                style = MaterialTheme.typography.titleLarge,
+            )
+        }
+        when (val state = dasState) {
+            DasEstimateUiState.Loading -> item { HubLoading() }
+            is DasEstimateUiState.Error -> item {
+                HubError(
+                    message = stringResource(R.string.provider_das_error),
+                    canRetry = state.canRetry,
+                    onRetry = onRetryDas,
+                )
+            }
+            is DasEstimateUiState.Ready -> item {
+                DasEstimateBlock(state)
+            }
+        }
+
         item { Spacer(Modifier.height(8.dp)) }
+    }
+}
+
+@Composable
+private fun DasEstimateBlock(state: DasEstimateUiState.Ready) {
+    val ratePercent = (state.estimate.rateBps / 100L).toInt()
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        Text(
+            text = stringResource(
+                R.string.provider_das_supporting,
+                state.estimate.paidRevenue.formatBrl(),
+                ratePercent,
+            ),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Text(
+            text = stringResource(
+                R.string.provider_das_due,
+                state.estimate.dasDue.formatBrl(),
+            ),
+            style = MaterialTheme.typography.titleMedium,
+        )
     }
 }
 
