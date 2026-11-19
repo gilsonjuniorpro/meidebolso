@@ -200,7 +200,7 @@ private fun ClientQuoteRow(
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        if (quote.status == QuoteStatus.OPEN) {
+        if (quote.status == QuoteStatus.OPEN || quote.status == QuoteStatus.SENT) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -237,6 +237,7 @@ private fun ClientReceiptRow(receipt: Receipt) {
 private fun clientQuoteStatusLabel(status: QuoteStatus): String = stringResource(
     when (status) {
         QuoteStatus.OPEN -> R.string.quote_status_open
+        QuoteStatus.SENT -> R.string.quote_status_sent
         QuoteStatus.APPROVED -> R.string.quote_status_approved
         QuoteStatus.REJECTED -> R.string.quote_status_rejected
         QuoteStatus.PAID -> R.string.quote_status_paid

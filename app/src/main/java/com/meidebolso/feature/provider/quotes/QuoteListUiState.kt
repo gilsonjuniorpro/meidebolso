@@ -6,6 +6,7 @@ import com.meidebolso.core.quote.domain.QuoteStatus
 enum class QuoteStatusFilter {
     ALL,
     OPEN,
+    SENT,
     APPROVED,
     PAID,
 }
@@ -18,6 +19,7 @@ data class QuoteListContent(
         get() = when (statusFilter) {
             QuoteStatusFilter.ALL -> quotes
             QuoteStatusFilter.OPEN -> quotes.filter { it.status == QuoteStatus.OPEN }
+            QuoteStatusFilter.SENT -> quotes.filter { it.status == QuoteStatus.SENT }
             QuoteStatusFilter.APPROVED -> quotes.filter { it.status == QuoteStatus.APPROVED }
             QuoteStatusFilter.PAID -> quotes.filter { it.status == QuoteStatus.PAID }
         }

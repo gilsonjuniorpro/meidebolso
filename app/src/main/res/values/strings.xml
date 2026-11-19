@@ -56,7 +56,10 @@
     <string name="action_quote_filter_approved">Filtro: só aprovados</string>
     <string name="action_quote_filter_paid">Filtro: só pagos</string>
     <string name="quote_status_open">Aberto</string>
+    <string name="quote_status_sent">Enviado</string>
     <string name="quote_status_approved">Aprovado</string>
     <string name="quote_status_rejected">Recusado</string>
     <string name="quote_status_paid">Pago</string>
+    <string name="action_mark_quote_sent">Marcar como enviado</string>
+    <string name="action_quote_filter_sent">Filtro: só enviados</string>
 </resources>

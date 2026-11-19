@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.meidebolso.core.client.domain.ClientSummary
 import com.meidebolso.core.quote.domain.Quote
 import com.meidebolso.core.quote.domain.QuoteRepository
+import com.meidebolso.core.quote.domain.QuoteStatus
 import com.meidebolso.core.service.domain.ServiceItem
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
@@ -47,7 +48,8 @@ class QuoteListViewModel @Inject constructor(
     fun onCycleStatusFilter() {
         statusFilter = when (statusFilter) {
             QuoteStatusFilter.ALL -> QuoteStatusFilter.OPEN
-            QuoteStatusFilter.OPEN -> QuoteStatusFilter.APPROVED
+            QuoteStatusFilter.OPEN -> QuoteStatusFilter.SENT
+            QuoteStatusFilter.SENT -> QuoteStatusFilter.APPROVED
             QuoteStatusFilter.APPROVED -> QuoteStatusFilter.PAID
             QuoteStatusFilter.PAID -> QuoteStatusFilter.ALL
         }
@@ -70,6 +72,13 @@ class QuoteListViewModel @Inject constructor(
                 clientId = client.id,
                 clientName = client.displayName,
             )
+            refresh()
+        }
+    }
+
+    fun markAsSent(quoteId: String) {
+        viewModelScope.launch {
+            quoteRepository.updateStatus(quoteId, QuoteStatus.SENT)
             refresh()
         }
     }
