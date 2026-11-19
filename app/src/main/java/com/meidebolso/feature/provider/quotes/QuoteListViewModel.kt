@@ -64,11 +64,24 @@ class QuoteListViewModel @Inject constructor(
     }
 
     fun createFromService(service: ServiceItem, client: ClientSummary) {
+        createFromService(service, client, amountMinor = service.priceMinor)
+    }
+
+    fun createDiscountedFromService(service: ServiceItem, client: ClientSummary) {
+        val discounted = (service.priceMinor * 90L) / 100L
+        createFromService(service, client, amountMinor = discounted)
+    }
+
+    private fun createFromService(
+        service: ServiceItem,
+        client: ClientSummary,
+        amountMinor: Long,
+    ) {
         viewModelScope.launch {
             quoteRepository.createFromService(
                 serviceId = service.id,
                 serviceName = service.name,
-                amountMinor = service.priceMinor,
+                amountMinor = amountMinor,
                 clientId = client.id,
                 clientName = client.displayName,
             )

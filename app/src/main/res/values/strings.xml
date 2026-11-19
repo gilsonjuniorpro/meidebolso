@@ -48,6 +48,7 @@
     <string name="provider_services_error">Não foi possível carregar os serviços.</string>
     <string name="provider_services_search_label">Buscar serviço</string>
     <string name="action_create_quote_from_service">Criar orçamento</string>
+    <string name="action_create_discounted_quote">Criar orçamento com 10% off</string>
     <string name="provider_quotes_title">Orçamentos</string>
     <string name="provider_open_quotes_summary">%1$d abertos · %2$d enviados · valor aberto %3$s</string>
     <string name="provider_quotes_empty">Nenhum orçamento nesta demonstração.</string>
