@@ -90,6 +90,9 @@ fun ProviderHubRoute(
         onCreateQuoteFromService = { service ->
             defaultClient?.let { client -> quotesVm.createFromService(service, client) }
         },
+        onCreateDiscountedQuoteFromService = { service ->
+            defaultClient?.let { client -> quotesVm.createDiscountedFromService(service, client) }
+        },
         onMarkQuoteSent = quotesVm::markAsSent,
         onSwitchProfile = onSwitchProfile,
         modifier = modifier,
@@ -114,6 +117,7 @@ fun ProviderHubScreen(
     onCycleQuoteStatusFilter: () -> Unit,
     onServiceQueryChange: (String) -> Unit,
     onCreateQuoteFromService: (ServiceItem) -> Unit,
+    onCreateDiscountedQuoteFromService: (ServiceItem) -> Unit,
     onMarkQuoteSent: (String) -> Unit,
     onSwitchProfile: () -> Unit,
     modifier: Modifier = Modifier,
@@ -223,6 +227,7 @@ fun ProviderHubScreen(
                     ServiceSummaryRow(
                         service = service,
                         onCreateQuote = { onCreateQuoteFromService(service) },
+                        onCreateDiscountedQuote = { onCreateDiscountedQuoteFromService(service) },
                     )
                 }
             }
@@ -437,6 +442,7 @@ private fun ClientSummaryRow(client: ClientSummary) {
 private fun ServiceSummaryRow(
     service: ServiceItem,
     onCreateQuote: () -> Unit,
+    onCreateDiscountedQuote: () -> Unit,
 ) {
     Column(
         modifier = Modifier.fillMaxWidth(),
@@ -453,6 +459,12 @@ private fun ServiceSummaryRow(
             modifier = Modifier.fillMaxWidth(),
         ) {
             Text(stringResource(R.string.action_create_quote_from_service))
+        }
+        OutlinedButton(
+            onClick = onCreateDiscountedQuote,
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Text(stringResource(R.string.action_create_discounted_quote))
         }
     }
 }
