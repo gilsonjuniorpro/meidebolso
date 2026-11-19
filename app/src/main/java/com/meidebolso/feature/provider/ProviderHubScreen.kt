@@ -13,6 +13,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -78,6 +79,7 @@ fun ProviderHubRoute(
         onRetryDas = dasVm::refresh,
         onToggleOpenQuotesFilter = clientsVm::onToggleOpenQuotesFilter,
         onCycleQuoteStatusFilter = quotesVm::onCycleStatusFilter,
+        onServiceQueryChange = servicesVm::onQueryChange,
         onCreateQuoteFromService = { service ->
             defaultClient?.let { client -> quotesVm.createFromService(service, client) }
         },
@@ -100,6 +102,7 @@ fun ProviderHubScreen(
     onRetryDas: () -> Unit,
     onToggleOpenQuotesFilter: () -> Unit,
     onCycleQuoteStatusFilter: () -> Unit,
+    onServiceQueryChange: (String) -> Unit,
     onCreateQuoteFromService: (ServiceItem) -> Unit,
     onSwitchProfile: () -> Unit,
     modifier: Modifier = Modifier,
@@ -192,14 +195,25 @@ fun ProviderHubScreen(
                     onRetry = onRetryServices,
                 )
             }
-            is ServiceListUiState.Success -> items(
-                items = state.services,
-                key = { "service-${it.id}" },
-            ) { service ->
-                ServiceSummaryRow(
-                    service = service,
-                    onCreateQuote = { onCreateQuoteFromService(service) },
-                )
+            is ServiceListUiState.Success -> {
+                item {
+                    OutlinedTextField(
+                        value = state.content.query,
+                        onValueChange = onServiceQueryChange,
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = true,
+                        label = { Text(stringResource(R.string.provider_services_search_label)) },
+                    )
+                }
+                items(
+                    items = state.content.visibleServices,
+                    key = { "service-${it.id}" },
+                ) { service ->
+                    ServiceSummaryRow(
+                        service = service,
+                        onCreateQuote = { onCreateQuoteFromService(service) },
+                    )
+                }
             }
         }
 
