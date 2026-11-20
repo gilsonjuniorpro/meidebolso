@@ -40,6 +40,7 @@
     <string name="provider_clients_title">Clientes</string>
     <string name="provider_clients_supporting">Clientes seed da demonstração offline com orçamentos abertos.</string>
     <string name="provider_clients_search">Buscar cliente</string>
+    <string name="provider_clients_filter_empty">Nenhum cliente corresponde à busca/filtro.</string>
     <string name="provider_clients_empty">Nenhum cliente nesta demonstração.</string>
     <string name="provider_clients_error">Não foi possível carregar os clientes.</string>
     <string name="provider_client_open_quotes">%1$d orçamentos abertos</string>
