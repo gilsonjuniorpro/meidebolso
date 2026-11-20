@@ -33,6 +33,7 @@
     <string name="provider_revenue_error">Não foi possível calcular a receita paga.</string>
     <string name="provider_das_title">Estimativa DAS (demo)</string>
     <string name="provider_das_supporting">%1$s de receita paga · alíquota demo %2$d%%</string>
+    <string name="provider_das_net">Líquido após DAS (demo): %1$s</string>
     <string name="provider_das_due">DAS estimado: %1$s</string>
     <string name="provider_das_zero_revenue">Sem receita paga ainda — DAS estimado R$ 0,00.</string>
     <string name="provider_das_error">Não foi possível calcular o DAS.</string>
