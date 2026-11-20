@@ -3,6 +3,7 @@ package com.meidebolso.feature.provider.quotes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.meidebolso.core.client.domain.ClientSummary
+import com.meidebolso.core.money.Money
 import com.meidebolso.core.quote.domain.Quote
 import com.meidebolso.core.quote.domain.QuoteRepository
 import com.meidebolso.core.quote.domain.QuoteStatus
@@ -68,7 +69,7 @@ class QuoteListViewModel @Inject constructor(
     }
 
     fun createDiscountedFromService(service: ServiceItem, client: ClientSummary) {
-        val discounted = (service.priceMinor * 90L) / 100L
+        val discounted = Money(service.priceMinor).percentOf(90).amountMinor
         createFromService(service, client, amountMinor = discounted)
     }
 
