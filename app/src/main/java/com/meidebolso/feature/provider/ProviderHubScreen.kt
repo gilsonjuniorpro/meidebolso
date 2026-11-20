@@ -31,6 +31,7 @@ import com.meidebolso.core.das.domain.DasBreakdown
 import com.meidebolso.core.money.Money
 import com.meidebolso.core.quote.domain.Quote
 import com.meidebolso.core.quote.domain.QuoteStatus
+import com.meidebolso.core.quote.domain.QuoteStatusCounts
 import com.meidebolso.core.quote.domain.QuoteSummaryText
 import com.meidebolso.core.receipt.domain.Receipt
 import com.meidebolso.core.service.domain.ServiceItem
@@ -294,6 +295,21 @@ fun ProviderHubScreen(
                             Money(state.content.summary.openAmountMinor).formatBrl(),
                         ),
                         style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                item {
+                    val counts = QuoteStatusCounts.from(state.content.quotes)
+                    Text(
+                        text = stringResource(
+                            R.string.provider_quote_status_counts,
+                            counts.open,
+                            counts.sent,
+                            counts.approved,
+                            counts.rejected,
+                            counts.paid,
+                        ),
+                        style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
