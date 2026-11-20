@@ -6,6 +6,7 @@ Application ID: `com.meidebolso`
 
 > **Phase 1:** end-to-end offline demo loop.  
 > **Phase 1.5 (through PR #50):** DAS estimate, filters/search, revenue summary, SENT quotes, discounts, CI, a11y polish.  
+> **Phase 1.6 (through PR #80):** quote notes, average ticket, client search, DAS net breakdown, seed extras, status counts, CI lint.  
 > **Phase 2 (later):** swap mock repositories for a real API without rewriting the UI loop.
 
 ---
@@ -14,8 +15,8 @@ Application ID: `com.meidebolso`
 
 | Role | Available now |
 |------|---------------|
-| **Prestador** | Clients (open-quotes filter), services (name search + unit filter), quotes (status filter, mark SENT, summary text), create quote / 10% off, receipts, paid revenue, DAS estimate |
-| **Cliente** | Persona **Ana Paula**: received quotes (approve/reject/pay), comprovantes de pagamento |
+| **Prestador** | Clients (open-quotes filter + name search), services (name search + unit filter), quotes (notes, status filter/counts, mark SENT, summary text), create quote / 10% off, receipts, paid revenue + average ticket, DAS estimate + net |
+| **Cliente** | Persona **Ana Paula**: received quotes (status filter, approve/reject/pay), comprovantes + receipt summary text |
 | **Demo controls** | Reset seeds, force network failure, toggle high latency |
 
 Money is stored in **minor units (BRL cents)** end-to-end (`Money` with `formatBrl`, arithmetic, `fromReais`, `isZero`). The last selected demo profile is persisted with **DataStore**.
@@ -62,7 +63,7 @@ app/
 | Persistence | DataStore Preferences (demo session) |
 | Async | Kotlin Coroutines + Flow |
 | Tests | JUnit 4, Truth, kotlinx-coroutines-test |
-| CI | GitHub Actions (`android.yml` → `testDebugUnitTest`) |
+| CI | GitHub Actions (`android.yml` → `lintDebug` + `testDebugUnitTest`) |
 
 `minSdk` 34 · `targetSdk` / `compileSdk` 37 · `applicationId` `com.meidebolso`
 
@@ -101,15 +102,15 @@ app/
 
 ## Tests
 
-Coverage highlights on `main` (through PR #49):
+Coverage highlights on `main` (through PR #80):
 
 - Demo session persistence + reset + network toggles
-- Client catalog + open-quotes filter
-- Service catalog, name search, unit filter
-- Quotes: list, create, discount, SENT, status filter, summary text
-- Receipts + fictional payment + Cliente comprovantes
-- Paid revenue + DAS estimator (including zero revenue)
-- Money formatting / arithmetic / `isZero`
+- Client catalog + open-quotes filter + name search + expanded seed
+- Service catalog, name search, unit filter + emergency seed
+- Quotes: list, create, discount, SENT, notes, status filter/counts, summary text
+- Receipts + fictional payment + Cliente comprovantes + receipt summary text
+- Paid revenue + average ticket + DAS estimator/breakdown net
+- Money formatting / arithmetic / `isZero` / `percentOf` / `coerceAtLeastZero`
 
 ---
 
@@ -142,6 +143,14 @@ quality sections match what landed on `main`.
 - [x] Cliente comprovantes
 - [x] GitHub Actions unit-test CI
 - [x] Accessibility content descriptions
+
+### Phase 1.6 — metrics & polish (done through PR #80)
+
+- [x] Quote notes + receipt summary text
+- [x] Average ticket + DAS net breakdown
+- [x] Client name search + expanded seeds
+- [x] Quote status counts on Prestador hub
+- [x] CI lintDebug + continued unit coverage
 
 ### Phase 2 — real API
 
