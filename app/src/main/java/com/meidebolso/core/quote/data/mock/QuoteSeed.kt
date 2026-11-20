@@ -44,5 +44,15 @@ object QuoteSeed {
             status = "PAID",
             notes = "Pago via PIX demo",
         ),
+        QuoteDto(
+            id = "qt_diego_emergency",
+            clientId = "cli_diego",
+            clientName = "Diego Souza",
+            serviceId = "svc_emergency",
+            serviceName = "Atendimento emergencial",
+            amountMinor = 25000,
+            status = "OPEN",
+            notes = "Disponível em horário comercial",
+        ),
     )
 }
