@@ -23,6 +23,34 @@ Money is stored in **minor units (BRL cents)** end-to-end (`Money` with `formatB
 
 ---
 
+## Screenshots
+
+Captured on a Pixel 9 Pro XL emulator (`docs/screenshots/`).
+
+| Profile selection | Prestador hub |
+| --- | --- |
+| ![Profile selection](docs/screenshots/01-profile-selection.png) | ![Prestador hub](docs/screenshots/02-provider-hub.png) |
+
+| Cliente hub |
+| --- |
+| ![Cliente hub](docs/screenshots/03-client-hub.png) |
+
+With a device or emulator connected (API 34+):
+
+```bash
+./scripts/capture-demo-screenshots.sh
+```
+
+Optional: set `ANDROID_SERIAL` when more than one adb device is attached.
+
+| File | Screen |
+|------|--------|
+| `docs/screenshots/01-profile-selection.png` | Demo profile selection |
+| `docs/screenshots/02-provider-hub.png` | Prestador hub (clients + services) |
+| `docs/screenshots/03-client-hub.png` | Cliente hub (quotes + comprovantes) |
+
+---
+
 ## Architecture
 
 ```text
