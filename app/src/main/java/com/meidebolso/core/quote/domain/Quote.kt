@@ -8,4 +8,5 @@ data class Quote(
     val serviceName: String,
     val amountMinor: Long,
     val status: QuoteStatus,
+    val notes: String = "",
 )

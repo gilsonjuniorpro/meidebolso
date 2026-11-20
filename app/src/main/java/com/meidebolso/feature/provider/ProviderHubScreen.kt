@@ -524,6 +524,13 @@ private fun QuoteSummaryRow(
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+        if (quote.notes.isNotBlank()) {
+            Text(
+                text = quote.notes,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
         if (quote.status == QuoteStatus.OPEN) {
             val markSentA11y = stringResource(R.string.a11y_mark_quote_sent, quote.clientName)
             OutlinedButton(

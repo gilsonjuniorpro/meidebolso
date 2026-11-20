@@ -12,6 +12,7 @@ object QuoteSeed {
             serviceName = "Instalação elétrica",
             amountMinor = 18000,
             status = "OPEN",
+            notes = "Inclui materiais básicos",
         ),
         QuoteDto(
             id = "qt_ana_visit",
@@ -21,6 +22,7 @@ object QuoteSeed {
             serviceName = "Visita técnica",
             amountMinor = 8000,
             status = "OPEN",
+            notes = "",
         ),
         QuoteDto(
             id = "qt_carla_hour",
@@ -30,6 +32,7 @@ object QuoteSeed {
             serviceName = "Hora técnica",
             amountMinor = 12000,
             status = "OPEN",
+            notes = "Estimativa de 2 horas",
         ),
         QuoteDto(
             id = "qt_bruno_paid",
@@ -39,6 +42,7 @@ object QuoteSeed {
             serviceName = "Visita técnica",
             amountMinor = 8000,
             status = "PAID",
+            notes = "Pago via PIX demo",
         ),
     )
 }
