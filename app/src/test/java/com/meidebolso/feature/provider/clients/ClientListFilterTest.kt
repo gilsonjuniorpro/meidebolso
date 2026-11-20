@@ -85,4 +85,26 @@ class ClientListFilterTest {
         )
         assertThat(content.visibleClients.map { it.id }).containsExactly("2")
     }
+
+    @Test
+    fun onNameQueryChange_filtersByDisplayName() = runTest(dispatcher) {
+        val viewModel = ClientListViewModel(
+            FakeClientRepository(
+                Result.success(
+                    listOf(
+                        ClientSummary("1", "Ana Paula", "(11) 1", openQuotes = 2),
+                        ClientSummary("2", "Bruno Costa", "(11) 2", openQuotes = 0),
+                    ),
+                ),
+            ),
+        )
+        advanceUntilIdle()
+
+        viewModel.onNameQueryChange("bru")
+        advanceUntilIdle()
+
+        val state = viewModel.uiState.value as ClientListUiState.Success
+        assertThat(state.content.nameQuery).isEqualTo("bru")
+        assertThat(state.content.visibleClients.map { it.id }).containsExactly("2")
+    }
 }
