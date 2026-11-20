@@ -15,5 +15,7 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
+      - name: Lint
+        run: ./gradlew :app:lintDebug --stacktrace
       - name: Unit tests
         run: ./gradlew :app:testDebugUnitTest --stacktrace
