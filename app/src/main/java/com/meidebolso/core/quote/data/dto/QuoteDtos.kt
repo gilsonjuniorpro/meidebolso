@@ -12,4 +12,5 @@ data class QuoteDto(
     val serviceName: String,
     val amountMinor: Long,
     val status: String,
+    val notes: String = "",
 )

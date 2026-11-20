@@ -38,6 +38,7 @@ class QuoteRepositoryImpl @Inject constructor(
                 serviceName = serviceName,
                 amountMinor = amountMinor,
                 status = QuoteStatus.OPEN.name,
+                notes = "",
             ),
         )
         toDomain(created)
@@ -60,5 +61,6 @@ class QuoteRepositoryImpl @Inject constructor(
         serviceName = dto.serviceName,
         amountMinor = dto.amountMinor,
         status = QuoteStatus.valueOf(dto.status),
+        notes = dto.notes,
     )
 }
