@@ -11,6 +11,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -36,6 +37,7 @@ fun ClientListRoute(
         uiState = uiState,
         onRetry = viewModel::refresh,
         onToggleOpenQuotesFilter = viewModel::onToggleOpenQuotesFilter,
+        onNameQueryChange = viewModel::onNameQueryChange,
         onSwitchProfile = onSwitchProfile,
         modifier = modifier,
     )
@@ -46,6 +48,7 @@ fun ClientListScreen(
     uiState: ClientListUiState,
     onRetry: () -> Unit,
     onToggleOpenQuotesFilter: () -> Unit,
+    onNameQueryChange: (String) -> Unit,
     onSwitchProfile: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -86,6 +89,13 @@ fun ClientListScreen(
                 }
             }
             is ClientListUiState.Success -> {
+                OutlinedTextField(
+                    value = uiState.content.nameQuery,
+                    onValueChange = onNameQueryChange,
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true,
+                    label = { Text(stringResource(R.string.provider_clients_search)) },
+                )
                 OutlinedButton(
                     onClick = onToggleOpenQuotesFilter,
                     modifier = Modifier.fillMaxWidth(),

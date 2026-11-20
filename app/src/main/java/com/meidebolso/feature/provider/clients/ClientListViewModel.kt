@@ -19,6 +19,7 @@ class ClientListViewModel @Inject constructor(
     val uiState: StateFlow<ClientListUiState> = _uiState.asStateFlow()
 
     private var showOnlyOpenQuotes = false
+    private var nameQuery = ""
     private var cached: List<ClientSummary> = emptyList()
 
     init {
@@ -34,7 +35,7 @@ class ClientListViewModel @Inject constructor(
                     if (clients.isEmpty()) {
                         ClientListUiState.Empty
                     } else {
-                        ClientListUiState.Success(ClientListContent(clients, showOnlyOpenQuotes))
+                        ClientListUiState.Success(ClientListContent(clients, showOnlyOpenQuotes, nameQuery))
                     }
                 },
                 onFailure = { ClientListUiState.Error(canRetry = true) },
@@ -44,14 +45,26 @@ class ClientListViewModel @Inject constructor(
 
     fun onToggleOpenQuotesFilter() {
         showOnlyOpenQuotes = !showOnlyOpenQuotes
+        publishFilters()
+    }
+
+    fun onNameQueryChange(query: String) {
+        nameQuery = query
+        publishFilters()
+    }
+
+    private fun publishFilters() {
         val current = _uiState.value
         if (current is ClientListUiState.Success) {
             _uiState.value = ClientListUiState.Success(
-                current.content.copy(showOnlyOpenQuotes = showOnlyOpenQuotes),
+                current.content.copy(
+                    showOnlyOpenQuotes = showOnlyOpenQuotes,
+                    nameQuery = nameQuery,
+                ),
             )
         } else if (cached.isNotEmpty()) {
             _uiState.value = ClientListUiState.Success(
-                ClientListContent(cached, showOnlyOpenQuotes),
+                ClientListContent(cached, showOnlyOpenQuotes, nameQuery),
             )
         }
     }

@@ -86,6 +86,7 @@ fun ProviderHubRoute(
         onRetryDas = dasVm::refresh,
         onRetryRevenue = revenueVm::refresh,
         onToggleOpenQuotesFilter = clientsVm::onToggleOpenQuotesFilter,
+        onClientNameQueryChange = clientsVm::onNameQueryChange,
         onCycleQuoteStatusFilter = quotesVm::onCycleStatusFilter,
         onServiceQueryChange = servicesVm::onQueryChange,
         onCycleServiceUnitFilter = servicesVm::onCycleUnitFilter,
@@ -116,6 +117,7 @@ fun ProviderHubScreen(
     onRetryDas: () -> Unit,
     onRetryRevenue: () -> Unit,
     onToggleOpenQuotesFilter: () -> Unit,
+    onClientNameQueryChange: (String) -> Unit,
     onCycleQuoteStatusFilter: () -> Unit,
     onServiceQueryChange: (String) -> Unit,
     onCycleServiceUnitFilter: () -> Unit,
@@ -172,6 +174,15 @@ fun ProviderHubScreen(
                 )
             }
             is ClientListUiState.Success -> {
+                item {
+                    OutlinedTextField(
+                        value = state.content.nameQuery,
+                        onValueChange = onClientNameQueryChange,
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = true,
+                        label = { Text(stringResource(R.string.provider_clients_search)) },
+                    )
+                }
                 item {
                     OutlinedButton(
                         onClick = onToggleOpenQuotesFilter,
