@@ -31,6 +31,11 @@ data class Money(
         return Money((amountMinor * percent) / 100L, currencyCode)
     }
 
+    fun times(multiplier: Long): Money {
+        require(multiplier >= 0) { "multiplier must be >= 0" }
+        return Money(amountMinor * multiplier, currencyCode)
+    }
+
     companion object {
         val ZERO = Money(0)
         fun fromReais(reais: Long, cents: Long = 0): Money {
