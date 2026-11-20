@@ -29,6 +29,7 @@ import com.meidebolso.core.quote.domain.Quote
 import com.meidebolso.core.quote.domain.QuoteStatus
 import com.meidebolso.core.receipt.domain.Receipt
 import com.meidebolso.feature.client.quotes.ClientQuoteListUiState
+import com.meidebolso.feature.client.quotes.ClientQuoteStatusFilter
 import com.meidebolso.feature.client.quotes.ClientQuoteListViewModel
 import com.meidebolso.feature.client.receipts.ClientReceiptListUiState
 import com.meidebolso.feature.client.receipts.ClientReceiptListViewModel
@@ -47,6 +48,7 @@ fun ClientHubRoute(
         receiptsState = receipts,
         onRetryQuotes = quotesVm::refresh,
         onRetryReceipts = receiptsVm::refresh,
+        onCycleQuoteFilter = quotesVm::onCycleStatusFilter,
         onApprove = quotesVm::approve,
         onReject = quotesVm::reject,
         onPay = { quoteId ->
@@ -64,6 +66,7 @@ fun ClientHubScreen(
     receiptsState: ClientReceiptListUiState,
     onRetryQuotes: () -> Unit,
     onRetryReceipts: () -> Unit,
+    onCycleQuoteFilter: () -> Unit,
     onApprove: (String) -> Unit,
     onReject: (String) -> Unit,
     onPay: (String) -> Unit,
@@ -130,16 +133,32 @@ fun ClientHubScreen(
                     }
                 }
             }
-            is ClientQuoteListUiState.Success -> items(
-                items = state.quotes,
-                key = { "quote-${it.id}" },
-            ) { quote ->
-                ClientQuoteRow(
-                    quote = quote,
-                    onApprove = { onApprove(quote.id) },
-                    onReject = { onReject(quote.id) },
-                    onPay = { onPay(quote.id) },
-                )
+            is ClientQuoteListUiState.Success -> {
+                item {
+                    OutlinedButton(
+                        onClick = onCycleQuoteFilter,
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Text(
+                            text = when (state.content.statusFilter) {
+                                ClientQuoteStatusFilter.ALL -> stringResource(R.string.action_client_quote_filter_all)
+                                ClientQuoteStatusFilter.ACTIONABLE -> stringResource(R.string.action_client_quote_filter_actionable)
+                                ClientQuoteStatusFilter.PAID -> stringResource(R.string.action_client_quote_filter_paid)
+                            },
+                        )
+                    }
+                }
+                items(
+                    items = state.content.visibleQuotes,
+                    key = { "quote-${it.id}" },
+                ) { quote ->
+                    ClientQuoteRow(
+                        quote = quote,
+                        onApprove = { onApprove(quote.id) },
+                        onReject = { onReject(quote.id) },
+                        onPay = { onPay(quote.id) },
+                    )
+                }
             }
         }
 

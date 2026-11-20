@@ -12,6 +12,9 @@
     <string name="client_hub_supporting">Em breve: orçamentos recebidos, aprovação e comprovantes de pagamento.</string>
     <string name="client_hub_supporting_named">Você está como %1$s. Aprove ou recuse orçamentos recebidos nesta demonstração.</string>
     <string name="client_quotes_title">Orçamentos recebidos</string>
+    <string name="action_client_quote_filter_all">Filtro: todos</string>
+    <string name="action_client_quote_filter_actionable">Filtro: pendentes de ação</string>
+    <string name="action_client_quote_filter_paid">Filtro: pagos</string>
     <string name="client_quotes_empty">Nenhum orçamento recebido nesta demonstração.</string>
     <string name="client_quotes_error">Não foi possível carregar os orçamentos.</string>
     <string name="action_approve_quote">Aprovar</string>

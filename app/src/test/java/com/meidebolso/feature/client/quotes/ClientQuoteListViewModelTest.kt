@@ -63,7 +63,7 @@ class ClientQuoteListViewModelTest {
         advanceUntilIdle()
 
         val state = viewModel.uiState.value as ClientQuoteListUiState.Success
-        assertThat(state.quotes.map { it.id }).containsExactly("qt_ana")
+        assertThat(state.content.visibleQuotes.map { it.id }).containsExactly("qt_ana")
     }
 
     @Test
@@ -91,7 +91,7 @@ class ClientQuoteListViewModelTest {
 
         assertThat(repository.lastUpdatedStatus).isEqualTo(QuoteStatus.APPROVED)
         val state = viewModel.uiState.value as ClientQuoteListUiState.Success
-        assertThat(state.quotes.single().status).isEqualTo(QuoteStatus.APPROVED)
+        assertThat(state.content.visibleQuotes.single().status).isEqualTo(QuoteStatus.APPROVED)
     }
 
     @Test
