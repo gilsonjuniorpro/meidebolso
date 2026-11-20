@@ -27,6 +27,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.meidebolso.R
 import com.meidebolso.core.client.domain.ClientSummary
+import com.meidebolso.core.das.domain.DasBreakdown
 import com.meidebolso.core.money.Money
 import com.meidebolso.core.quote.domain.Quote
 import com.meidebolso.core.quote.domain.QuoteStatus
@@ -439,6 +440,14 @@ private fun DasEstimateBlock(state: DasEstimateUiState.Ready) {
                     state.estimate.dasDue.formatBrl(),
                 ),
                 style = MaterialTheme.typography.titleMedium,
+            )
+            Text(
+                text = stringResource(
+                    R.string.provider_das_net,
+                    DasBreakdown.from(state.estimate).netAfterDas.formatBrl(),
+                ),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
     }
