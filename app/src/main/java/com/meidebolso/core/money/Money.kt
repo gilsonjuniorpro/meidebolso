@@ -6,6 +6,9 @@ data class Money(
 ) {
     fun isZero(): Boolean = amountMinor == 0L
 
+    fun coerceAtLeastZero(): Money =
+        if (amountMinor < 0L) Money(0L, currencyCode) else this
+
     fun formatBrl(): String {
         val reais = amountMinor / 100
         val cents = kotlin.math.abs(amountMinor % 100)
