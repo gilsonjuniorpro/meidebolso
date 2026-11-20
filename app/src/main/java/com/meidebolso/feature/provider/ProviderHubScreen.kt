@@ -199,11 +199,21 @@ fun ProviderHubScreen(
                         )
                     }
                 }
-                items(
-                    items = state.content.visibleClients,
-                    key = { "client-${it.id}" },
-                ) { client ->
-                    ClientSummaryRow(client)
+                if (state.content.visibleClients.isEmpty()) {
+                    item {
+                        Text(
+                            text = stringResource(R.string.provider_clients_filter_empty),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                } else {
+                    items(
+                        items = state.content.visibleClients,
+                        key = { "client-${it.id}" },
+                    ) { client ->
+                        ClientSummaryRow(client)
+                    }
                 }
             }
         }

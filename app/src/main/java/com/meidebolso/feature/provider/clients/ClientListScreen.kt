@@ -108,9 +108,17 @@ fun ClientListScreen(
                         },
                     )
                 }
-                LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    items(uiState.content.visibleClients, key = { it.id }) { client ->
-                        ClientRow(client)
+                if (uiState.content.visibleClients.isEmpty()) {
+                    Text(
+                        text = stringResource(R.string.provider_clients_filter_empty),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                } else {
+                    LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        items(uiState.content.visibleClients, key = { it.id }) { client ->
+                            ClientRow(client)
+                        }
                     }
                 }
             }
