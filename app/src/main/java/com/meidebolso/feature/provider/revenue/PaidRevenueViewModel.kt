@@ -3,6 +3,7 @@ package com.meidebolso.feature.provider.revenue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.meidebolso.core.money.Money
+import com.meidebolso.core.quote.domain.AverageTicket
 import com.meidebolso.core.receipt.domain.ReceiptRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
@@ -30,6 +31,7 @@ class PaidRevenueViewModel @Inject constructor(
                     PaidRevenueUiState.Ready(
                         totalPaid = Money(receipts.sumOf { it.amountMinor }),
                         receiptCount = receipts.size,
+                        averageTicket = Money(AverageTicket.ofAmounts(receipts.map { it.amountMinor })),
                     )
                 },
                 onFailure = { PaidRevenueUiState.Error(canRetry = true) },

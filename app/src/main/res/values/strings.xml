@@ -28,6 +28,7 @@
     <string name="provider_receipts_error">Não foi possível carregar os recibos.</string>
     <string name="provider_revenue_title">Receita paga</string>
     <string name="provider_revenue_total">Total recebido: %1$s</string>
+    <string name="provider_revenue_average">Ticket médio: %1$s</string>
     <string name="provider_revenue_count">%1$d recibos na demonstração</string>
     <string name="provider_revenue_error">Não foi possível calcular a receita paga.</string>
     <string name="provider_das_title">Estimativa DAS (demo)</string>

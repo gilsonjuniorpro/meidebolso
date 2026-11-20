@@ -7,6 +7,7 @@ sealed interface PaidRevenueUiState {
     data class Ready(
         val totalPaid: Money,
         val receiptCount: Int,
+        val averageTicket: Money = Money.ZERO,
     ) : PaidRevenueUiState
     data class Error(val canRetry: Boolean) : PaidRevenueUiState
 }
