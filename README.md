@@ -7,6 +7,7 @@ Application ID: `com.meidebolso`
 > **Phase 1:** end-to-end offline demo loop.  
 > **Phase 1.5 (through PR #50):** DAS estimate, filters/search, revenue summary, SENT quotes, discounts, CI, a11y polish.  
 > **Phase 1.6 (through PR #80):** quote notes, average ticket, client search, DAS net breakdown, seed extras, status counts, CI lint.  
+> **Phase 1.7 (through PR #107):** instrumented Compose smokes, CI assemble/emulator/artifacts, Money.times, finance helpers, seed extras.  
 > **Phase 2 (later):** swap mock repositories for a real API without rewriting the UI loop.
 
 ---
@@ -101,7 +102,7 @@ app/
 | Persistence | DataStore Preferences (demo session) |
 | Async | Kotlin Coroutines + Flow |
 | Tests | JUnit 4, Truth, kotlinx-coroutines-test |
-| CI | GitHub Actions (`android.yml` → `lintDebug` + `testDebugUnitTest`) |
+| CI | GitHub Actions (`android.yml` → assemble + lint + unit tests + API 34 instrumented) |
 
 `minSdk` 34 · `targetSdk` / `compileSdk` 37 · `applicationId` `com.meidebolso`
 
@@ -127,6 +128,14 @@ app/
 ./gradlew :app:testDebugUnitTest
 ```
 
+### Instrumented tests
+
+```bash
+./gradlew :app:connectedDebugAndroidTest
+```
+
+Requires a device/emulator (API 34+). CI runs the same task on an API 34 emulator.
+
 ### Suggested demo path
 
 1. Open the app → choose **Prestador**.
@@ -140,15 +149,16 @@ app/
 
 ## Tests
 
-Coverage highlights on `main` (through PR #80):
+Coverage highlights on `main` (through PR #107):
 
-- Demo session persistence + reset + network toggles
-- Client catalog + open-quotes filter + name search + expanded seed
+- Demo session persistence + reset + network toggles + latency label helper
+- Client catalog + open-quotes filter + name search + empty filter state + expanded seed
 - Service catalog, name search, unit filter + emergency seed
-- Quotes: list, create, discount, SENT, notes, status filter/counts, summary text
+- Quotes: list, create, discount, SENT, notes, status filter/counts, open-amount/paid/rejected helpers, expanded seed
 - Receipts + fictional payment + Cliente comprovantes + receipt summary text
-- Paid revenue + average ticket + DAS estimator/breakdown net
-- Money formatting / arithmetic / `isZero` / `percentOf` / `coerceAtLeastZero`
+- Paid revenue + average ticket + DAS estimator/breakdown/net revenue helpers
+- Money formatting / arithmetic / `isZero` / `percentOf` / `coerceAtLeastZero` / `times`
+- Instrumented Compose smokes: package, profile selection, Prestador hub, Cliente hub
 
 ---
 
@@ -189,6 +199,13 @@ quality sections match what landed on `main`.
 - [x] Client name search + expanded seeds
 - [x] Quote status counts on Prestador hub
 - [x] CI lintDebug + continued unit coverage
+
+### Phase 1.7 — quality & CI (done through PR #107)
+
+- [x] Instrumented Compose smokes (profile / Prestador / Cliente)
+- [x] CI assembleDebug + lint/unit artifacts + API 34 emulator job
+- [x] Finance helpers (NetRevenue, OpenAmountTotal, Paid/Rejected counts, Money.times)
+- [x] Client search empty state + Diego emergency quote seed
 
 ### Phase 2 — real API
 
