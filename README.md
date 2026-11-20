@@ -25,15 +25,19 @@ Money is stored in **minor units (BRL cents)** end-to-end (`Money` with `formatB
 
 ## Screenshots
 
-Captured on a Pixel 9 Pro XL emulator (`docs/screenshots/`).
+Captured on a Pixel 9 Pro XL emulator (`docs/screenshots/`). All images render at the same width in three columns.
 
-| Profile selection | Prestador hub |
-| --- | --- |
-| ![Profile selection](docs/screenshots/01-profile-selection.png) | ![Prestador hub](docs/screenshots/02-provider-hub.png) |
+| Profile selection | Prestador · clients | Prestador · services |
+|:---:|:---:|:---:|
+| <img src="docs/screenshots/01-profile-selection.png" width="280" alt="Profile selection"/> | <img src="docs/screenshots/02-provider-clients.png" width="280" alt="Prestador clients"/> | <img src="docs/screenshots/03-provider-services.png" width="280" alt="Prestador services"/> |
 
-| Cliente hub |
-| --- |
-| ![Cliente hub](docs/screenshots/03-client-hub.png) |
+| Prestador · quotes | Prestador · receipts | Prestador · revenue + DAS |
+|:---:|:---:|:---:|
+| <img src="docs/screenshots/04-provider-quotes.png" width="280" alt="Prestador quotes"/> | <img src="docs/screenshots/05-provider-receipts.png" width="280" alt="Prestador receipts"/> | <img src="docs/screenshots/06-provider-revenue-das.png" width="280" alt="Prestador revenue and DAS"/> |
+
+| Cliente · quotes | Cliente · after pay | Demo controls |
+|:---:|:---:|:---:|
+| <img src="docs/screenshots/07-client-quotes.png" width="280" alt="Cliente quotes"/> | <img src="docs/screenshots/08-client-receipts.png" width="280" alt="Cliente after payment"/> | <img src="docs/screenshots/09-demo-controls.png" width="280" alt="Demo controls"/> |
 
 With a device or emulator connected (API 34+):
 
@@ -46,8 +50,14 @@ Optional: set `ANDROID_SERIAL` when more than one adb device is attached.
 | File | Screen |
 |------|--------|
 | `docs/screenshots/01-profile-selection.png` | Demo profile selection |
-| `docs/screenshots/02-provider-hub.png` | Prestador hub (clients + services) |
-| `docs/screenshots/03-client-hub.png` | Cliente hub (quotes + comprovantes) |
+| `docs/screenshots/02-provider-clients.png` | Prestador · clients |
+| `docs/screenshots/03-provider-services.png` | Prestador · services |
+| `docs/screenshots/04-provider-quotes.png` | Prestador · quotes |
+| `docs/screenshots/05-provider-receipts.png` | Prestador · receipts |
+| `docs/screenshots/06-provider-revenue-das.png` | Prestador · revenue + DAS |
+| `docs/screenshots/07-client-quotes.png` | Cliente · received quotes |
+| `docs/screenshots/08-client-receipts.png` | Cliente · after approve/pay |
+| `docs/screenshots/09-demo-controls.png` | Demo controls / profile switch |
 
 ---
 
