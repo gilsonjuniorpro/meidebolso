@@ -60,6 +60,7 @@
     <string name="action_create_quote_from_service">Criar orçamento</string>
     <string name="action_create_discounted_quote">Criar orçamento com 10% off</string>
     <string name="provider_quotes_title">Orçamentos</string>
+    <string name="provider_quote_status_counts">Status: %1$d abertos · %2$d enviados · %3$d aprovados · %4$d rejeitados · %5$d pagos</string>
     <string name="provider_open_quotes_summary">%1$d abertos · %2$d enviados · valor aberto %3$s</string>
     <string name="provider_quotes_empty">Nenhum orçamento nesta demonstração.</string>
     <string name="provider_quotes_error">Não foi possível carregar os orçamentos.</string>
